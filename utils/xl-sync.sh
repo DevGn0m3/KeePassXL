@@ -27,9 +27,19 @@ HOOKS=(
     src/CMakeLists.txt:1
     src/cli/CMakeLists.txt:1
     src/cli/Command.cpp:2
+    src/core/Database.cpp:7
+    src/format/Kdbx3Reader.cpp:2
+    src/format/Kdbx3Writer.cpp:2
+    src/format/Kdbx4Reader.cpp:3
+    src/format/Kdbx4Writer.cpp:3
     src/gui/AboutDialog.cpp:2
     src/gui/PasswordGeneratorWidget.cpp:6
     src/gui/PasswordGeneratorWidget.h:2
+    src/keys/CompositeKey.cpp:4
+    src/keys/FileKey.cpp:6
+    src/keys/FileKey.h:2
+    src/keys/PasswordKey.cpp:4
+    src/keys/PasswordKey.h:2
     tests/CMakeLists.txt:1
     tests/TestCli.cpp:2
 )

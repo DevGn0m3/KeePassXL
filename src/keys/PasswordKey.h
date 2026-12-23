@@ -23,6 +23,7 @@
 #include <QMetaType>
 
 #include "keys/Key.h"
+#include "xl/MaskedKey.h" // KPXL-HOOK
 
 class PasswordKey : public Key
 {
@@ -44,7 +45,7 @@ public:
 private:
     static constexpr int SHA256_SIZE = 32;
 
-    Botan::secure_vector<char> m_key;
+    MaskedKey m_key; // KPXL-HOOK
     bool m_isInitialized = false;
 };
 

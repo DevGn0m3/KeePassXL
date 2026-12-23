@@ -161,13 +161,13 @@ bool FileKey::load(const QString& fileName, QString* errorMsg)
  */
 QByteArray FileKey::rawKey() const
 {
-    return {m_key.data(), int(m_key.size())};
+    return m_key.reveal(); // KPXL-HOOK
 }
 
 void FileKey::setRawKey(const QByteArray& data)
 {
     Q_ASSERT(data.size() == SHA256_SIZE);
-    m_key.assign(data.begin(), data.end());
+    m_key.assign(data); // KPXL-HOOK
 }
 
 QByteArray FileKey::serialize() const
@@ -362,7 +362,7 @@ bool FileKey::loadXml(QIODevice* device, QString* errorMsg)
 
     bool ok = false;
     if (!xmlReader.error() && !keyFileData.data.isEmpty()) {
-        std::memcpy(m_key.data(), keyFileData.data.data(), qMin(SHA256_SIZE, keyFileData.data.size()));
+        m_key.assign(keyFileData.data.leftJustified(SHA256_SIZE, '\0', true)); // KPXL-HOOK
         ok = true;
     }
 
@@ -389,7 +389,7 @@ bool FileKey::loadBinary(QIODevice* device)
         return false;
     }
 
-    m_key = data;
+    m_key.assign(QByteArray(data.data(), SHA256_SIZE)); // KPXL-HOOK
     m_type = FixedBinary;
     return true;
 }
@@ -421,7 +421,7 @@ bool FileKey::loadHex(QIODevice* device)
         return false;
     }
 
-    std::memcpy(m_key.data(), data.data(), qMin(SHA256_SIZE, data.size()));
+    m_key.assign(data.left(SHA256_SIZE)); // KPXL-HOOK
     Botan::secure_scrub_memory(data.data(), static_cast<std::size_t>(data.capacity()));
 
     m_type = FixedBinaryHex;
@@ -447,7 +447,7 @@ bool FileKey::loadHashed(QIODevice* device)
     } while (!buffer.isEmpty());
 
     buffer = cryptoHash.result();
-    std::memcpy(m_key.data(), buffer.data(), qMin(SHA256_SIZE, buffer.size()));
+    m_key.assign(buffer.left(SHA256_SIZE)); // KPXL-HOOK
     Botan::secure_scrub_memory(buffer.data(), static_cast<std::size_t>(buffer.capacity()));
 
     m_type = Hashed;

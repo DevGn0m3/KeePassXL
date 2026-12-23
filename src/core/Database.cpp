@@ -26,6 +26,7 @@
 #include "format/KeePass2Reader.h"
 #include "format/KeePass2Writer.h"
 #include "streams/HashingStream.h"
+#include "xl/SecretBytes.h" // KPXL-HOOK
 
 #include <QFileInfo>
 #include <QJsonObject>
@@ -480,7 +481,7 @@ bool Database::writeDatabase(QIODevice* device, QString* error)
 
     PasswordKey oldTransformedKey;
     if (m_data.key->isEmpty()) {
-        oldTransformedKey.setRawKey(m_data.transformedDatabaseKey->rawKey());
+        oldTransformedKey.setRawKey(SecretBytes(m_data.transformedDatabaseKey->rawKey())); // KPXL-HOOK
     }
 
     KeePass2Writer writer;
@@ -495,7 +496,7 @@ bool Database::writeDatabase(QIODevice* device, QString* error)
         return false;
     }
 
-    QByteArray newKey = m_data.transformedDatabaseKey->rawKey();
+    const SecretBytes newKey(m_data.transformedDatabaseKey->rawKey()); // KPXL-HOOK
     Q_ASSERT(!newKey.isEmpty());
     Q_ASSERT(newKey != oldTransformedKey.rawKey());
     if (newKey.isEmpty() || newKey == oldTransformedKey.rawKey()) {
@@ -969,10 +970,10 @@ bool Database::setKey(const QSharedPointer<const CompositeKey>& key,
 
     PasswordKey oldTransformedDatabaseKey;
     if (m_data.key && !m_data.key->isEmpty()) {
-        oldTransformedDatabaseKey.setRawKey(m_data.transformedDatabaseKey->rawKey());
+        oldTransformedDatabaseKey.setRawKey(SecretBytes(m_data.transformedDatabaseKey->rawKey())); // KPXL-HOOK
     }
 
-    QByteArray transformedDatabaseKey;
+    SecretBytes transformedDatabaseKey; // KPXL-HOOK
 
     if (!transformKey) {
         transformedDatabaseKey = QByteArray(oldTransformedDatabaseKey.rawKey());
@@ -988,7 +989,8 @@ bool Database::setKey(const QSharedPointer<const CompositeKey>& key,
         m_metadata->setDatabaseKeyChanged(Clock::currentDateTimeUtc());
     }
 
-    if (oldTransformedDatabaseKey.rawKey() != m_data.transformedDatabaseKey->rawKey()) {
+    if (SecretBytes(oldTransformedDatabaseKey.rawKey()) // KPXL-HOOK
+        != SecretBytes(m_data.transformedDatabaseKey->rawKey())) {
         markAsModified();
     }
 
@@ -1132,7 +1134,7 @@ void Database::setKdf(QSharedPointer<Kdf> kdf)
 bool Database::changeKdf(const QSharedPointer<Kdf>& kdf)
 {
     kdf->randomizeSeed();
-    QByteArray transformedDatabaseKey;
+    SecretBytes transformedDatabaseKey; // KPXL-HOOK
     if (!m_data.key) {
         m_data.key = QSharedPointer<CompositeKey>::create();
     }

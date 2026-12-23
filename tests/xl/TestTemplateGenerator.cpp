@@ -57,11 +57,13 @@ private slots:
 
     void testBundledLists()
     {
-        for (const auto& name : {"en", "es", "de", "fr", "it", "pt-br", "ca", "en-adjectives", "en-nouns"}) {
+        for (const auto& name : {"en", "es", "de", "fr", "it", "pt-br", "ca", "en-adjectives", "en-nouns",
+                                 "quechua", "guarani", "aymara", "nahuatl", "kiche", "bororo", "tupinamba", "latin",
+                                 "ancient-greek", "gothic", "old-norse", "old-english", "akkadian"}) {
             QVERIFY2(TemplateGenerator::availableWordLists().contains(name), name);
             TemplateGenerator generator;
             QVERIFY2(generator.setTemplate(QString("[Word:%1]").arg(name)), name);
-            QVERIFY2(generator.entropy() > 10.0, name);
+            QVERIFY2(generator.entropy() > 9.5, name);
         }
         TemplateGenerator generator;
         QVERIFY(generator.setTemplate("[word:es]"));

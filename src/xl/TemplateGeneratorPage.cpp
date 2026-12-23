@@ -17,6 +17,7 @@
 
 #include "TemplateGeneratorPage.h"
 
+#include "ImportWordListDialog.h"
 #include "core/Config.h"
 #include "gui/styles/StateColorPalette.h"
 
@@ -69,7 +70,7 @@ TemplateGeneratorPage::TemplateGeneratorPage(QWidget* parent)
             .arg(StateColorPalette().color(StateColorPalette::ColorRole::False).name()));
 
     m_wordLists->setAccessibleName(tr("Wordlist"));
-    m_wordLists->addItems(TemplateGenerator::availableWordLists());
+    refreshWordLists();
 
     auto* insertRow = new QHBoxLayout();
     auto addButton = [&](const QString& text, auto element) {
@@ -88,6 +89,20 @@ TemplateGeneratorPage::TemplateGeneratorPage(QWidget* parent)
     });
     insertRow->addStretch();
 
+    auto* importButton = new QPushButton(tr("Import dictionary…"), this);
+    importButton->setObjectName("buttonImportWordList");
+    importButton->setAutoDefault(false);
+    importButton->setToolTip(tr("Turn a dictionary or any text in the language you want into a wordlist"));
+    connect(importButton, &QPushButton::clicked, this, [this] {
+        const auto name = ImportWordListDialog::run(this);
+        if (!name.isEmpty()) {
+            refreshWordLists();
+            m_wordLists->setCurrentText(name);
+            emit changed();
+        }
+    });
+    insertRow->addWidget(importButton);
+
     auto* layout = new QVBoxLayout(this);
     layout->addWidget(m_template);
     layout->addLayout(insertRow);
@@ -105,6 +120,21 @@ TemplateGeneratorPage::TemplateGeneratorPage(QWidget* parent)
 const TemplateGenerator& TemplateGeneratorPage::generator() const
 {
     return m_generator;
+}
+
+void TemplateGeneratorPage::refreshWordLists()
+{
+    const auto current = m_wordLists->currentText();
+    m_wordLists->clear();
+    m_wordLists->addItems(TemplateGenerator::availableWordLists());
+    m_wordLists->setCurrentIndex(qMax(0, m_wordLists->findText(current)));
+}
+
+// Lists can also be added and removed in the Passphrase tab
+void TemplateGeneratorPage::showEvent(QShowEvent* event)
+{
+    refreshWordLists();
+    QWidget::showEvent(event);
 }
 
 void TemplateGeneratorPage::reload()

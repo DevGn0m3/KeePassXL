@@ -39,9 +39,17 @@ In the password generator's **Template** tab (or `keepassxc-cli template`), you 
 | `[Pattern:dluas]` | One character per letter: digit, lowercase, uppercase, alphanumeric, symbol |
 | `[Any:-_.]` | One of those characters |
 
-* **Your own lists:** add them from the **Passphrase** tab. `my-verbs.txt` becomes `[Word:my-verbs]`.
+* **Indigenous languages of the Americas:** `quechua`, `guarani`, `aymara`, `nahuatl`, `kiche`, `bororo`, `tupinamba`.
+* **Ancient languages:** `latin`, `ancient-greek`, `gothic`, `old-norse`, `old-english`, `akkadian`.
+* **Any other language:** **Import dictionary…** turns a Hunspell dictionary, a table or a plain text, such as a digitized book, into a wordlist. It can reduce words to a-z so that you can type them on any keyboard.
 * **Honest entropy audit:** only random choices count. The template itself is assumed to be known to the attacker, and words that could run together are discounted.
 * **Quantum reference:** the audit also shows the ideal Grover attack, which halves the bits.
+
+### Keys in memory
+* The master password hash, key file and database key are stored XORed with a random mask that changes on every use. Both parts are kept in separate locked allocations.
+* Temporary copies of those keys are wiped as soon as they are used. On Linux, everything the process frees is wiped too.
+* A test scans the process's own memory and fails if it finds the master password or those keys, with the database open or closed.
+* **Limits:** entries are still in clear while the database is unlocked. An attacker who can read the whole memory and knows KeePassXL can rebuild a masked key.
 
 ---
 
@@ -52,7 +60,7 @@ KeePassXL inherits all the rock-solid, production-grade features of the KeePassX
 ### Core Features
 * **Format Stability:** Create, open, and save standard databases in the KDBX format (Fully compatible with KeePass, KeePassXC, Strongbox, and KeePassDX).
 * **Advanced Password & Passphrase Generator** with multi-dictionary and hybrid semantic syntax support.
-* **Full Encryption at Rest:** Sensitive keys are strictly isolated in memory and never exposed outside the runtime environment.
+* **Masked Keys in Memory:** The database key is never stored in clear while the database is open. See [Keys in memory](#keys-in-memory).
 * **Local First:** Operates entirely offline—giving you total control over where to store your encrypted vault, from local drives to secure self-hosted clouds.
 * **Browser Integration:** Native handshake with Google Chrome, Mozilla Firefox, Microsoft Edge, Chromium, Vivaldi, Brave, and Tor-Browser (including Passkeys support).
 * **Hardware Token Security:** Integrated YubiKey and OnlyKey challenge-response authentication mechanisms.

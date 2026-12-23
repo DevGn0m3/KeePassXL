@@ -24,6 +24,7 @@
 #include "keys/ChallengeResponseKey.h"
 #include "keys/FileKey.h"
 #include "keys/PasswordKey.h"
+#include "xl/SecretBytes.h" // KPXL-HOOK
 
 #include <QDataStream>
 #include <QDebug>
@@ -87,7 +88,7 @@ QByteArray CompositeKey::rawKey(const QByteArray* transformSeed, bool* ok, QStri
     CryptoHash cryptoHash(CryptoHash::Sha256);
 
     for (auto const& key : m_keys) {
-        cryptoHash.addData(key->rawKey());
+        cryptoHash.addData(SecretBytes(key->rawKey())); // KPXL-HOOK
     }
 
     if (ok) {
@@ -123,13 +124,13 @@ bool CompositeKey::transform(const Kdf& kdf, QByteArray& result, QString* error)
 {
     if (kdf.uuid() == KeePass2::KDF_AES_KDBX3) {
         // legacy KDBX3 AES-KDF, challenge response is added later to the hash
-        return kdf.transform(rawKey(), result);
+        return kdf.transform(SecretBytes(rawKey()), result); // KPXL-HOOK
     }
 
     QByteArray seed = kdf.seed();
     Q_ASSERT(!seed.isEmpty());
     bool ok = false;
-    return kdf.transform(rawKey(&seed, &ok, error), result) && ok;
+    return kdf.transform(SecretBytes(rawKey(&seed, &ok, error)), result) && ok; // KPXL-HOOK
 }
 
 bool CompositeKey::challenge(const QByteArray& seed, QByteArray& result, QString* error) const

@@ -1,0 +1,216 @@
+/*
+ *  Copyright (C) 2026 KeePassXL Team
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation, either version 2 or (at your option)
+ *  version 3 of the License.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "core/Database.h"
+#include "core/Entry.h"
+#include "core/Group.h"
+#include "crypto/Crypto.h"
+#include "crypto/CryptoHash.h"
+#include "crypto/Random.h"
+#include "crypto/kdf/Argon2Kdf.h"
+#include "format/KeePass2.h"
+#include "keys/CompositeKey.h"
+#include "keys/PasswordKey.h"
+
+#include <QFile>
+#include <QTemporaryDir>
+#include <QTest>
+
+#include <cstring>
+
+/**
+ * Looks for secrets in this process's own memory, the way a memory dump would.
+ * The test only keeps its needles XORed so that it doesn't find itself.
+ */
+class TestMemory : public QObject
+{
+    Q_OBJECT
+
+private:
+    static constexpr char Veil = 0x5a;
+
+    struct Needle
+    {
+        QByteArray veiled;
+
+        static Needle fromBytes(QByteArray bytes)
+        {
+            for (auto& c : bytes) {
+                c ^= Veil;
+            }
+            return {bytes};
+        }
+
+        static Needle fromUtf16(const QString& text)
+        {
+            return fromBytes(QByteArray(reinterpret_cast<const char*>(text.constData()), text.size() * 2));
+        }
+    };
+
+    static QString unveil(const Needle& needle)
+    {
+        auto bytes = needle.veiled;
+        for (auto& c : bytes) {
+            c ^= Veil;
+        }
+        return QString::fromUtf8(bytes);
+    }
+
+    static Needle randomSecret()
+    {
+        return Needle::fromBytes(randomGen()->randomArray(16).toHex());
+    }
+
+    static int countIn(const char* data, qint64 size, const QByteArray& veiled)
+    {
+        int found = 0;
+        const char first = veiled[0] ^ Veil;
+        const char* end = data + size - veiled.size();
+        for (const char* p = data; p <= end; ++p) {
+            p = static_cast<const char*>(memchr(p, first, end - p + 1));
+            if (!p) {
+                break;
+            }
+            int i = 1;
+            while (i < veiled.size() && static_cast<char>(p[i] ^ Veil) == veiled[i]) {
+                ++i;
+            }
+            found += i == veiled.size();
+        }
+        return found;
+    }
+
+    // Number of copies in all writable memory of the process. Searches the second half
+    // only: the allocator overwrites the start of freed blocks and leaves the rest.
+    static int copies(const Needle& needle)
+    {
+        int found = 0;
+        const auto tail = needle.veiled.mid(needle.veiled.size() / 2);
+        QFile maps("/proc/self/maps");
+        if (!maps.open(QIODevice::ReadOnly)) {
+            return -1;
+        }
+        const auto lines = maps.readAll().split('\n');
+        for (const auto& line : lines) {
+            const auto fields = line.simplified().split(' ');
+            if (fields.size() < 2 || !fields[1].startsWith("rw")) {
+                continue;
+            }
+            const auto range = fields[0].split('-');
+            const auto start = range[0].toULongLong(nullptr, 16);
+            const auto end = range[1].toULongLong(nullptr, 16);
+            found += countIn(reinterpret_cast<const char*>(start), static_cast<qint64>(end - start), tail);
+        }
+        return found;
+    }
+
+    static QSharedPointer<CompositeKey> makeKey(const Needle& password)
+    {
+        auto key = QSharedPointer<CompositeKey>::create();
+        key->addKey(QSharedPointer<PasswordKey>::create(unveil(password)));
+        return key;
+    }
+
+    static void createDatabase(const QString& path, const Needle& master, const Needle& entryPassword)
+    {
+        Database db;
+        auto kdf = QSharedPointer<Argon2Kdf>::create(Argon2Kdf::Type::Argon2id);
+        kdf->setMemory(1024);
+        kdf->setRounds(1);
+        kdf->setParallelism(1);
+        kdf->randomizeSeed();
+        db.setKdf(kdf);
+        QVERIFY(db.setKey(makeKey(master)));
+        auto* entry = new Entry();
+        entry->setUuid(QUuid::createUuid());
+        entry->setTitle("test");
+        entry->setPassword(unveil(entryPassword));
+        entry->setGroup(db.rootGroup());
+        QString error;
+        QVERIFY2(db.saveAs(path, Database::Atomic, {}, &error), qPrintable(error));
+    }
+
+private slots:
+    void initTestCase()
+    {
+#ifndef Q_OS_LINUX
+        QSKIP("Needs /proc/self/maps");
+#endif
+        QVERIFY(Crypto::init());
+    }
+
+    void testScannerFindsCopies()
+    {
+        const auto secret = randomSecret();
+        QCOMPARE(copies(secret), 0);
+        const auto text = unveil(secret).toUtf8();
+        QVERIFY(copies(secret) >= 1);
+    }
+
+    void testUnlockAndLock()
+    {
+        QTemporaryDir dir;
+        const auto path = dir.filePath("test.kdbx");
+        const auto master = randomSecret();
+        const auto masterWide = Needle::fromUtf16(unveil(master));
+        const auto masterHash =
+            Needle::fromBytes(CryptoHash::hash(unveil(master).toUtf8(), CryptoHash::Sha256));
+        const auto entryPassword = randomSecret();
+        const auto entryPasswordWide = Needle::fromUtf16(unveil(entryPassword));
+        createDatabase(path, master, entryPassword);
+
+        auto db = QSharedPointer<Database>::create();
+        QString error;
+        QVERIFY2(db->open(path, makeKey(master), &error), qPrintable(error));
+        const auto transformed = Needle::fromBytes(db->transformedDatabaseKey());
+
+        const QList<QPair<const char*, const Needle*>> keyMaterial = {{"master password (UTF-8)", &master},
+                                                                      {"master password (UTF-16)", &masterWide},
+                                                                      {"master password hash", &masterHash},
+                                                                      {"database key", &transformed}};
+        QStringList leaks;
+        for (const auto& item : keyMaterial) {
+            const int n = copies(*item.second);
+            qInfo("unlocked: %s: %d", item.first, n);
+            if (n) {
+                leaks << QString("unlocked: %1").arg(item.first);
+            }
+        }
+        // Needed in clear while the database is open, as proof that the scan sees it
+        const int visible = copies(entryPasswordWide);
+        qInfo("unlocked: entry password (UTF-16): %d", visible);
+        QVERIFY(visible >= 1);
+
+        db.reset();
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+
+        auto afterLock = keyMaterial;
+        afterLock << qMakePair("entry password (UTF-8)", &entryPassword)
+                  << qMakePair("entry password (UTF-16)", &entryPasswordWide);
+        for (const auto& item : afterLock) {
+            const int n = copies(*item.second);
+            qInfo("locked: %s: %d", item.first, n);
+            if (n) {
+                leaks << QString("locked: %1").arg(item.first);
+            }
+        }
+        QVERIFY2(leaks.isEmpty(), qPrintable(leaks.join("; ")));
+    }
+};
+
+QTEST_GUILESS_MAIN(TestMemory)
+#include "TestMemory.moc"

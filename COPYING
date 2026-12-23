@@ -295,6 +295,7 @@ Comment: from the yubikey-personalization repo (https://github.com/Yubico/yubike
 Files: src/xl/*
        tests/xl/*
        utils/xl-sync.sh
+       utils/xl-build-wordlists.py
 Copyright: 2026, KeePassXL Team
 License: GPL-2 or GPL-3
 
@@ -325,3 +326,43 @@ Files: share/wordlists/en-adjectives.wordlist
 Copyright: 2020, NaturalLanguagePasswords
 License: GPL-3+
 Comment: from the diceware project (https://github.com/ulif/diceware)
+
+Files: share/wordlists/quechua.wordlist
+       share/wordlists/guarani.wordlist
+       share/wordlists/kiche.wordlist
+Copyright: Apertium contributors
+License: GPL-3+
+Comment: derived from apertium-quz, apertium-grn and apertium-quc (https://github.com/apertium)
+ by utils/xl-build-wordlists.py, which keeps dictionary forms reduced to a-z
+
+Files: share/wordlists/aymara.wordlist
+       share/wordlists/latin.wordlist
+       share/wordlists/ancient-greek.wordlist
+       share/wordlists/gothic.wordlist
+       share/wordlists/old-norse.wordlist
+       share/wordlists/old-english.wordlist
+Copyright: Wiktionary and UniMorph contributors
+License: CC-BY-SA-3.0
+Comment: derived from the UniMorph project (https://github.com/unimorph)
+ by utils/xl-build-wordlists.py, which keeps dictionary forms reduced to a-z
+
+Files: share/wordlists/nahuatl.wordlist
+Copyright: Robert Pugh, Marivel Huerta Mendez, Mitsuya Sasaki, Francis Tyers,
+           María Ximena Juarez Huerta, Ángeles Márquez Hernández
+License: CC-BY-SA-4.0
+Comment: derived from UD_Western_Sierra_Puebla_Nahuatl-ITML and
+ UD_Highland_Puebla_Nahuatl-ITML (https://universaldependencies.org)
+ by utils/xl-build-wordlists.py, which keeps dictionary forms reduced to a-z
+
+Files: share/wordlists/bororo.wordlist
+       share/wordlists/tupinamba.wordlist
+Copyright: Fabrício Ferraz Gerardi, Lucas Toribio, Dolores Sollberger
+License: CC-BY-SA-4.0
+Comment: derived from UD_Bororo-BDT and UD_Tupinamba-TuDeT (https://universaldependencies.org)
+ by utils/xl-build-wordlists.py, which keeps dictionary forms reduced to a-z
+
+Files: share/wordlists/akkadian.wordlist
+Copyright: Mikko Luukko, Aleksi Sahala, Sam Hardwick, Krister Lindén and other contributors
+License: CC-BY-SA-3.0 (RIAO) and CC-BY-SA-4.0 (PISANDUB)
+Comment: derived from UD_Akkadian-RIAO and UD_Akkadian-PISANDUB (https://universaldependencies.org)
+ by utils/xl-build-wordlists.py, which keeps dictionary forms reduced to a-z

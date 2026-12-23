@@ -44,7 +44,11 @@ public:
 signals:
     void changed();
 
+protected:
+    void showEvent(QShowEvent* event) override;
+
 private:
+    void refreshWordLists();
     void insertElement(const QString& element);
     void updateAudit();
 

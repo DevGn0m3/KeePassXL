@@ -27,6 +27,7 @@
 #include "streams/HashedBlockStream.h"
 #include "streams/SymmetricCipherStream.h"
 #include "streams/qtiocompressor.h"
+#include "xl/SecretBytes.h" // KPXL-HOOK
 
 bool Kdbx3Writer::writeDatabase(QIODevice* device, Database* db)
 {
@@ -61,7 +62,7 @@ bool Kdbx3Writer::writeDatabase(QIODevice* device, Database* db)
     hash.addData(masterSeed);
     hash.addData(db->challengeResponseKey());
     Q_ASSERT(!db->transformedDatabaseKey().isEmpty());
-    hash.addData(db->transformedDatabaseKey());
+    hash.addData(SecretBytes(db->transformedDatabaseKey())); // KPXL-HOOK
     QByteArray finalKey = hash.result();
 
     // write header

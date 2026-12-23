@@ -28,6 +28,7 @@
 #include "streams/StoreDataStream.h"
 #include "streams/SymmetricCipherStream.h"
 #include "streams/qtiocompressor.h"
+#include "xl/SecretBytes.h" // KPXL-HOOK
 
 bool Kdbx3Reader::readDatabaseImpl(QIODevice* device,
                                    const QByteArray& headerData,
@@ -61,7 +62,7 @@ bool Kdbx3Reader::readDatabaseImpl(QIODevice* device,
     CryptoHash hash(CryptoHash::Sha256);
     hash.addData(m_masterSeed);
     hash.addData(db->challengeResponseKey());
-    hash.addData(db->transformedDatabaseKey());
+    hash.addData(SecretBytes(db->transformedDatabaseKey())); // KPXL-HOOK
     QByteArray finalKey = hash.result();
 
     auto mode = SymmetricCipher::cipherUuidToMode(db->cipher());

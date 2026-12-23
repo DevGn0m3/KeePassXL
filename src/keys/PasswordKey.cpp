@@ -18,6 +18,7 @@
 #include "PasswordKey.h"
 
 #include "crypto/CryptoHash.h"
+#include "xl/SecretBytes.h" // KPXL-HOOK
 
 #include <QDataStream>
 #include <QIODevice>
@@ -45,7 +46,7 @@ QByteArray PasswordKey::rawKey() const
     if (!m_isInitialized) {
         return {};
     }
-    return {m_key.data(), int(m_key.size())};
+    return m_key.reveal(); // KPXL-HOOK
 }
 
 void PasswordKey::setRawKey(const QByteArray& data)
@@ -55,14 +56,14 @@ void PasswordKey::setRawKey(const QByteArray& data)
         m_isInitialized = false;
     } else {
         Q_ASSERT(data.size() == SHA256_SIZE);
-        m_key.assign(data.begin(), data.end());
+        m_key.assign(data); // KPXL-HOOK
         m_isInitialized = true;
     }
 }
 
 void PasswordKey::setPassword(const QString& password)
 {
-    setRawKey(CryptoHash::hash(password.toUtf8(), CryptoHash::Sha256));
+    setRawKey(SecretBytes(CryptoHash::hash(SecretBytes(password.toUtf8()), CryptoHash::Sha256))); // KPXL-HOOK
 }
 
 QSharedPointer<PasswordKey> PasswordKey::fromRawKey(const QByteArray& rawKey)

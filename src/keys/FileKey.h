@@ -23,6 +23,7 @@
 #include <botan/secmem.h>
 
 #include "keys/Key.h"
+#include "xl/MaskedKey.h" // KPXL-HOOK
 
 class QIODevice;
 
@@ -63,7 +64,7 @@ private:
     bool loadHex(QIODevice* device);
     bool loadHashed(QIODevice* device);
 
-    Botan::secure_vector<char> m_key;
+    MaskedKey m_key; // KPXL-HOOK
     Type m_type = None;
     QString m_file;
 };

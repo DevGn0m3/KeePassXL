@@ -1,4 +1,10 @@
 # KeePassXL additions. Included from src/CMakeLists.txt so that upstream's
 # source lists don't need to change.
-list(APPEND core_SOURCES xl/TemplateGenerator.cpp)
-list(APPEND gui_SOURCES xl/TemplateGeneratorPage.cpp)
+list(APPEND core_SOURCES
+        xl/MaskedKey.cpp
+        xl/ScrubbingFree.cpp
+        xl/TemplateGenerator.cpp
+        xl/WordListImporter.cpp)
+list(APPEND gui_SOURCES
+        xl/ImportWordListDialog.cpp
+        xl/TemplateGeneratorPage.cpp)

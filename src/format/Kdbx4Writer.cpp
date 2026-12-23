@@ -26,6 +26,7 @@
 #include "streams/HmacBlockStream.h"
 #include "streams/SymmetricCipherStream.h"
 #include "streams/qtiocompressor.h"
+#include "xl/SecretBytes.h" // KPXL-HOOK
 
 bool Kdbx4Writer::writeDatabase(QIODevice* device, Database* db)
 {
@@ -57,7 +58,7 @@ bool Kdbx4Writer::writeDatabase(QIODevice* device, Database* db)
     CryptoHash hash(CryptoHash::Sha256);
     hash.addData(masterSeed);
     Q_ASSERT(!db->transformedDatabaseKey().isEmpty());
-    hash.addData(db->transformedDatabaseKey());
+    hash.addData(SecretBytes(db->transformedDatabaseKey())); // KPXL-HOOK
     QByteArray finalKey = hash.result();
 
     // write header
@@ -105,7 +106,7 @@ bool Kdbx4Writer::writeDatabase(QIODevice* device, Database* db)
     QByteArray headerHash = CryptoHash::hash(headerData, CryptoHash::Sha256);
 
     // write HMAC-authenticated cipher stream
-    QByteArray hmacKey = KeePass2::hmacKey(masterSeed, db->transformedDatabaseKey());
+    QByteArray hmacKey = KeePass2::hmacKey(masterSeed, SecretBytes(db->transformedDatabaseKey())); // KPXL-HOOK
     QByteArray headerHmac =
         CryptoHash::hmac(headerData, HmacBlockStream::getHmacKey(UINT64_MAX, hmacKey), CryptoHash::Sha256);
     CHECK_RETURN_FALSE(writeData(device, headerHash));
