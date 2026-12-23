@@ -133,17 +133,19 @@ string(REGEX REPLACE "(\r?\n)+" "" OVERRIDE_VERSION "${OVERRIDE_VERSION}")
 if(OVERRIDE_VERSION)
     if(OVERRIDE_VERSION MATCHES "^[\\.0-9]+$")
         set(KEEPASSXC_BUILD_TYPE "Release")
-        set(KEEPASSXC_VERSION ${OVERRIDE_VERSION})
     else()
         set(KEEPASSXC_BUILD_TYPE "Snapshot")
     endif()
+    set(KEEPASSXC_VERSION ${OVERRIDE_VERSION})
 endif()
 
 if(KEEPASSXC_BUILD_TYPE STREQUAL "Release")
     set(KEEPASSXC_BUILD_TYPE_RELEASE ON)
 else()
     set(KEEPASSXC_BUILD_TYPE_SNAPSHOT ON)
-    set(KEEPASSXC_VERSION "${KEEPASSXC_VERSION}-snapshot")
+    if(NOT OVERRIDE_VERSION)
+        set(KEEPASSXC_VERSION "${KEEPASSXC_VERSION}-snapshot")
+    endif()
 endif()
 
 message(STATUS "Setting up build for KeePassXC v${KEEPASSXC_VERSION}\n")
@@ -197,9 +199,15 @@ if(UNIX)
     int main() { return 0; }"
             HAVE_MALLOC_H)
 
-    check_cxx_source_compiles("#include <malloc.h>
-    int main() { malloc_usable_size(NULL); return 0; }"
-            HAVE_MALLOC_USABLE_SIZE)
+    if(CMAKE_SYSTEM_NAME STREQUAL "FreeBSD")
+        check_cxx_source_compiles("#include <malloc_np.h>
+        int main() { malloc_usable_size(nullptr); return 0; }"
+                HAVE_MALLOC_USABLE_SIZE)
+    else()
+        check_cxx_source_compiles("#include <malloc.h>
+        int main() { malloc_usable_size(nullptr); return 0; }"
+                HAVE_MALLOC_USABLE_SIZE)
+    endif()
 
     check_cxx_source_compiles("#include <sys/resource.h>
     int main() {
@@ -452,6 +460,18 @@ if(Qt6Core_VERSION VERSION_LESS "6.2.4")
     message(FATAL_ERROR "Qt version 6.2.4 or higher is required")
 endif()
 
+# Set the correct Qt prefix path
+if(WITH_BUILD_QT)
+    get_filename_component(Qt6_PREFIX "${Qt6_DIR}/../.." REALPATH)
+else()
+    file(TO_CMAKE_PATH "${Qt6_DIR}" _qt6_dir)
+    if(_qt6_dir MATCHES "/lib/cmake/Qt6$")
+        string(REGEX REPLACE "/lib/cmake/Qt6$" "" Qt6_PREFIX "${_qt6_dir}")
+    else()
+        get_filename_component(Qt6_PREFIX "${Qt6_DIR}" REALPATH)
+    endif()
+endif()
+
 # Process moc automatically
 set(CMAKE_AUTOMOC ON)
 # Process .ui files automatically
@@ -464,37 +484,65 @@ if(NOT CMAKE_BUILD_TYPE_LOWER STREQUAL "debug")
     add_definitions(-DQT_NO_DEBUG_OUTPUT)
 endif()
 
+# Setup deployment particulars on macos and windows builds
 if(APPLE)
     set(_deployqt_exe_name macdeployqt)
     set(CMAKE_MACOSX_RPATH TRUE)
     list(APPEND CMAKE_INSTALL_RPATH "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib")
-elseif(WIN32)
-    set(_deployqt_exe_name windeployqt)
-endif()
 
-if(WITH_BUILD_QT)
-    get_filename_component(Qt6_PREFIX "${Qt6_DIR}/../.." REALPATH)
-    set(_host_triplet "${CMAKE_HOST_SYSTEM_PROCESSOR}-${CMAKE_HOST_SYSTEM_NAME}")
-    string(TOLOWER "${_host_triplet}" _host_triplet)
-    string(REPLACE "darwin" "osx" _host_triplet "${_host_triplet}")
-    set(Qt6_TOOLS_PREFIX "${Qt6_PREFIX}/tools/Qt6")
-
-    if(_deployqt_exe_name)
+    if(WITH_BUILD_QT)
         # vcpkg installs *deployqt to the host triplet install dir, which prevents it from
         # finding the Qt libraries and plugins from the target triplet install dir.
         # Here, we copy it to the target dir to fix that. A qt.conf exists there already.
-        configure_file(
-                "${VCPKG_INSTALLED_DIR}/${_host_triplet}/tools/Qt6/bin/${_deployqt_exe_name}"
-                "${Qt6_PREFIX}/tools/Qt6/bin/${_deployqt_exe_name}"
-                COPYONLY)
+        set(_host_triplet "${CMAKE_HOST_SYSTEM_PROCESSOR}-${CMAKE_HOST_SYSTEM_NAME}")
+        string(TOLOWER "${_host_triplet}" _host_triplet)
+        string(REPLACE "darwin" "osx" _host_triplet "${_host_triplet}")
     endif()
-else()
-    get_filename_component(Qt6_PREFIX "${Qt6_DIR}/../../.." REALPATH)
-    set(Qt6_TOOLS_PREFIX "${Qt6_PREFIX}")
+elseif(WIN32)
+    set(_deployqt_exe_name windeployqt.exe)
+
+    if(WITH_BUILD_QT)
+        # On Windows, VCPKG_TARGET_TRIPLET may be cross-compiled (e.g. arm64-windows),
+        # so the host triplet must come from vcpkg's own VCPKG_HOST_TRIPLET rather than
+        # being re-derived from CMAKE_HOST_SYSTEM_PROCESSOR/NAME (which does not match
+        # vcpkg's triplet naming, e.g. "AMD64" vs. "x64").
+        include(cmake/KPXCWindowsDeployQt.cmake)
+        kpxc_resolve_windows_deployqt_host_triplet(_host_triplet)
+        set(KPXC_VCPKG_EXECUTABLE "${Z_VCPKG_EXECUTABLE}")
+        if(NOT KPXC_VCPKG_EXECUTABLE)
+            find_program(KPXC_VCPKG_EXECUTABLE vcpkg
+                    HINTS "$ENV{VCPKG_ROOT}" "$ENV{VCPKG_INSTALLATION_ROOT}")
+        endif()
+        if(NOT KPXC_VCPKG_EXECUTABLE)
+            message(FATAL_ERROR "vcpkg executable is required for Windows runtime deployment.")
+        endif()
+    endif()
 endif()
 
 if(_deployqt_exe_name)
-    find_program(DEPLOYQT_EXE "${_deployqt_exe_name}" HINTS ${Qt6_TOOLS_PREFIX}/bin ${Qt6_TOOLS_PREFIX}/tools/qt/bin ENV PATH)
+    # The deployment tool must run beside the target qt.conf when using vcpkg, so it deploys
+    # the target plugins rather than looking in the host tools installation.
+    if(WITH_BUILD_QT)
+        unset(DEPLOYQT_EXE CACHE)
+        get_filename_component(Qt6_TOOLS_PREFIX "${Qt6_PREFIX}/tools/Qt6" REALPATH)
+        # If the host architecture differs from the target architecture, copy the appropriate deployqt executable
+        if(NOT _host_triplet STREQUAL VCPKG_TARGET_TRIPLET)
+            file(COPY
+                "${VCPKG_INSTALLED_DIR}/${_host_triplet}/tools/Qt6/bin/${_deployqt_exe_name}"
+                DESTINATION "${Qt6_TOOLS_PREFIX}/bin")
+        endif()
+    elseif(QT_HOST_PATH)
+        set(Qt6_TOOLS_PREFIX "${QT_HOST_PATH}")
+    else()
+        get_filename_component(Qt6_TOOLS_PREFIX "${Qt6_PREFIX}" REALPATH)
+    endif()
+
+    # Finally attempt to find the specified deployqt executable
+    find_program(DEPLOYQT_EXE "${_deployqt_exe_name}" HINTS
+            "${Qt6_TOOLS_PREFIX}/bin"
+            "${Qt6_TOOLS_PREFIX}/tools/Qt6/bin"
+            "${Qt6_TOOLS_PREFIX}/tools/qt/bin"
+            ENV PATH)
     if(NOT DEPLOYQT_EXE)
         message(FATAL_ERROR "Failed to find ${_deployqt_exe_name}.")
     endif()
