@@ -2,6 +2,7 @@
 # Merge the latest stable KeePassXC into KeePassXL, keeping KeePassXL's changes.
 #
 #   utils/xl-sync.sh            merge the newest upstream release/* branch
+#                               (or develop, if that was the last one merged)
 #   utils/xl-sync.sh <ref>      merge a specific upstream branch or tag
 #   utils/xl-sync.sh --check    only verify that all KeePassXL hooks are present
 #
@@ -10,6 +11,12 @@ set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 UPSTREAM_URL=https://github.com/keepassxreboot/keepassxc
+
+# Name and commit of the KeePassXC version merged last. The merge is computed as
+# "KeePassXL's changes since that commit, applied to the new version", so files
+# KeePassXL never touched can't conflict even when upstream's branches diverge.
+STATE=utils/xl-upstream
+read -r last_name last < "$STATE"
 
 # Upstream files KeePassXL replaces or doesn't ship. Upstream's changes to them are ignored.
 OURS=(README.md)
@@ -53,13 +60,17 @@ fi
 # Tags are fetched into their own namespace so they never mix with KeePassXL's.
 git fetch --no-tags "$UPSTREAM_URL" '+refs/heads/*:refs/remotes/upstream/*' '+refs/tags/*:refs/upstream-tags/*'
 
-if [[ -n "${1:-}" ]]; then
-    ref=refs/remotes/upstream/$1
-    git rev-parse -q --verify "$ref^{commit}" >/dev/null || ref=refs/upstream-tags/$1
+wanted=${1:-}
+if [[ -z "$wanted" && "$last_name" == develop ]]; then
+    wanted=develop
+fi
+if [[ -n "$wanted" ]]; then
+    ref=refs/remotes/upstream/$wanted
+    git rev-parse -q --verify "$ref^{commit}" >/dev/null || ref=refs/upstream-tags/$wanted
 else
     ref=$(git for-each-ref --format='%(refname)' --sort=-version:refname 'refs/remotes/upstream/release/*' | head -n1)
 fi
-target=$(git rev-parse -q --verify "$ref^{commit}") || { echo "Upstream ref not found: ${1:-release/*}" >&2; exit 1; }
+target=$(git rev-parse -q --verify "$ref^{commit}") || { echo "Upstream ref not found: ${wanted:-release/*}" >&2; exit 1; }
 name="${ref#refs/remotes/upstream/}"
 name="${name#refs/upstream-tags/}"
 
@@ -68,8 +79,12 @@ if git merge-base --is-ancestor "$target" HEAD; then
     exit 0
 fi
 
-git merge --no-ff --no-commit "$target" || true
-git rev-parse -q --verify MERGE_HEAD >/dev/null || { echo "The merge could not start." >&2; exit 1; }
+# "-s ours" only records the merge; merge-recursive then does it from the right base.
+git merge -q -s ours --no-ff --no-commit "$target"
+git merge-recursive "$last" -- HEAD "$target" || true
+echo "$name $target" > "$STATE"
+git add -- "$STATE"
+echo "Merge KeePassXC $name ($(git rev-parse --short "$target"))" > "$(git rev-parse --git-path MERGE_MSG)"
 
 for file in "${OURS[@]}"; do
     git checkout -q HEAD -- "$file"
@@ -94,5 +109,5 @@ if ! check_hooks; then
     exit 2
 fi
 
-git commit -q -m "Merge KeePassXC $name ($(git rev-parse --short "$target"))"
+git commit -q --no-edit
 echo "Merged KeePassXC $name. Build and run the tests before pushing."
