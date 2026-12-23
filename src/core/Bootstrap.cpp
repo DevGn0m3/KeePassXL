@@ -90,7 +90,7 @@ namespace Bootstrap
 #endif
 
 // NOTE: Dumps cannot be disabled for snap builds as it prevents desktop portals from working
-//       See https://github.com/DevGn0m3/KeePassXL/issues/7607#issuecomment-1109005206
+//       See https://github.com/keepassxreboot/keepassxc/issues/7607#issuecomment-1109005206
 #if defined(HAVE_PR_SET_DUMPABLE) && !defined(KEEPASSXC_DIST_SNAP)
         success = success && (prctl(PR_SET_DUMPABLE, 0) == 0);
 #endif

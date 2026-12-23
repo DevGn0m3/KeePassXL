@@ -555,7 +555,7 @@ add_subdirectory(share)
 
 if(WITH_TESTS)
     enable_testing()
-    #add_subdirectory(tests)
+    add_subdirectory(tests)
 endif()
 
 if(KPXC_FEATURE_DOCS)
