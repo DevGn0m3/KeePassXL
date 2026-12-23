@@ -33,6 +33,7 @@ namespace Ui
 class PasswordGenerator;
 class PasswordHealth;
 class PassphraseGenerator;
+class TemplateGeneratorPage; // KPXL-HOOK
 
 class PasswordGeneratorWidget : public QWidget
 {
@@ -89,6 +90,7 @@ private:
     bool m_standalone = false;
     bool m_passwordGenerated = false;
     int m_firstCustomWordlistIndex;
+    TemplateGeneratorPage* m_templatePage; // KPXL-HOOK
 
     PasswordGenerator::CharClasses charClasses();
     PasswordGenerator::GeneratorFlags generatorFlags();

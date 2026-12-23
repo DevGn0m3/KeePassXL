@@ -42,7 +42,8 @@ set(cli_SOURCES
         Remove.cpp
         RemoveGroup.cpp
         Search.cpp
-        Show.cpp)
+        Show.cpp
+        ../xl/TemplateCommand.cpp) # KPXL-HOOK
 
 # text_stream library
 add_library(text_stream STATIC TextStream.cpp)

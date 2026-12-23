@@ -23,6 +23,7 @@
 #include "core/Tools.h"
 #include "crypto/Crypto.h"
 #include "gui/Icons.h"
+#include "xl/Branding.h" // KPXL-HOOK
 
 #include <QClipboard>
 
@@ -324,6 +325,7 @@ AboutDialog::AboutDialog(QWidget* parent)
     , m_ui(new Ui::AboutDialog())
 {
     m_ui->setupUi(this);
+    applyKeePassXLLinks(this); // KPXL-HOOK
 
     resize(minimumSize());
     setWindowFlags(Qt::Sheet);

@@ -291,3 +291,37 @@ Files: src/thirdparty/ykcore/yk*
 Copyright: 2006-2015, Yubico AB
 License: BSD-2-Clause
 Comment: from the yubikey-personalization repo (https://github.com/Yubico/yubikey-personalization)
+
+Files: src/xl/*
+       tests/xl/*
+       utils/xl-sync.sh
+Copyright: 2026, KeePassXL Team
+License: GPL-2 or GPL-3
+
+Files: share/wordlists/es.wordlist
+       share/wordlists/it.wordlist
+       share/wordlists/ca.wordlist
+Copyright: 2024, victordargallo <victordargallo@disroot.org>
+License: CC-BY-4.0
+Comment: from the diceware project (https://github.com/ulif/diceware)
+
+Files: share/wordlists/de.wordlist
+Copyright: 2021, Uli Fouquet <uli@gnufix.de>
+License: CC-BY-3.0
+Comment: from the diceware project (https://github.com/ulif/diceware)
+
+Files: share/wordlists/pt-br.wordlist
+Copyright: 2019, drebs <drebs@riseup.net>
+License: CC-BY-3.0
+Comment: from the diceware project (https://github.com/ulif/diceware)
+
+Files: share/wordlists/fr.wordlist
+Copyright: 2024, Tango <tango.tails@proton.me>
+License: CC0-1.0
+Comment: from the diceware project (https://github.com/ulif/diceware)
+
+Files: share/wordlists/en-adjectives.wordlist
+       share/wordlists/en-nouns.wordlist
+Copyright: 2020, NaturalLanguagePasswords
+License: GPL-3+
+Comment: from the diceware project (https://github.com/ulif/diceware)

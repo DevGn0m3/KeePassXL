@@ -214,6 +214,8 @@ set(gui_SOURCES
         ../share/icons/icons.qrc
         ../share/wizard/wizard.qrc)
 
+include(xl/CMakeLists.cmake) # KPXL-HOOK
+
 if(APPLE)
     list(APPEND gui_SOURCES
             gui/osutils/macutils/DeviceListenerMac.cpp

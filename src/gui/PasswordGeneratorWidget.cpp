@@ -32,6 +32,7 @@
 #include "gui/Icons.h"
 #include "gui/MessageBox.h"
 #include "gui/styles/StateColorPalette.h"
+#include "xl/TemplateGeneratorPage.h" // KPXL-HOOK
 
 PasswordGeneratorWidget::PasswordGeneratorWidget(QWidget* parent)
     : QWidget(parent)
@@ -40,6 +41,11 @@ PasswordGeneratorWidget::PasswordGeneratorWidget(QWidget* parent)
     , m_ui(new Ui::PasswordGeneratorWidget())
 {
     m_ui->setupUi(this);
+
+    // KPXL-HOOK: extra "Template" tab
+    m_templatePage = new TemplateGeneratorPage(this);
+    m_ui->tabWidget->addTab(m_templatePage, tr("Template"));
+    connect(m_templatePage, &TemplateGeneratorPage::changed, this, &PasswordGeneratorWidget::updateGenerator);
 
     m_ui->buttonGenerate->setIcon(icons()->icon("refresh"));
     m_ui->buttonGenerate->setToolTip(
@@ -228,6 +234,8 @@ void PasswordGeneratorWidget::saveSettings()
 
     // Password or diceware?
     config()->set(Config::PasswordGenerator_Type, m_ui->tabWidget->currentIndex());
+
+    m_templatePage->saveSettings(); // KPXL-HOOK
 }
 
 void PasswordGeneratorWidget::setPasswordLength(int length)
@@ -261,6 +269,8 @@ void PasswordGeneratorWidget::regeneratePassword()
         if (m_passwordGenerator->isValid()) {
             m_ui->editNewPassword->setText(m_passwordGenerator->generatePassword());
         }
+    } else if (m_ui->tabWidget->currentWidget() == m_templatePage) { // KPXL-HOOK
+        m_ui->editNewPassword->setText(m_templatePage->generator().generate());
     } else {
         m_ui->editNewPassword->setText(m_dicewareGenerator->generatePassphrase());
     }
@@ -280,6 +290,8 @@ void PasswordGeneratorWidget::updatePasswordStrength()
     PasswordHealth passwordHealth(0);
     if (m_ui->tabWidget->currentIndex() == Diceware) {
         passwordHealth.init(m_dicewareGenerator->estimateEntropy());
+    } else if (m_ui->tabWidget->currentWidget() == m_templatePage) { // KPXL-HOOK
+        passwordHealth.init(m_templatePage->generator().entropy());
     } else {
         passwordHealth = PasswordHealth(m_ui->editNewPassword->text());
     }
@@ -588,6 +600,9 @@ void PasswordGeneratorWidget::updateGenerator()
         m_passwordGenerator->setFlags(flags);
 
         m_ui->buttonGenerate->setEnabled(m_passwordGenerator->isValid());
+    } else if (m_ui->tabWidget->currentWidget() == m_templatePage) { // KPXL-HOOK
+        m_templatePage->reload();
+        m_ui->buttonGenerate->setEnabled(m_templatePage->generator().isValid());
     } else {
         m_dicewareGenerator->setWordCase(
             static_cast<PassphraseGenerator::PassphraseWordCase>(m_ui->wordCaseComboBox->currentData().toInt()));

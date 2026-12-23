@@ -43,6 +43,7 @@
 #include "Search.h"
 #include "Show.h"
 #include "Utils.h"
+#include "xl/TemplateCommand.h" // KPXL-HOOK
 
 #include <QCommandLineParser>
 #include <QFileInfo>
@@ -185,6 +186,7 @@ namespace Commands
         s_commands.insert(QStringLiteral("rmdir"), QSharedPointer<Command>(new RemoveGroup()));
         s_commands.insert(QStringLiteral("search"), QSharedPointer<Command>(new Search()));
         s_commands.insert(QStringLiteral("show"), QSharedPointer<Command>(new Show()));
+        s_commands.insert(QStringLiteral("template"), QSharedPointer<Command>(new TemplateCommand())); // KPXL-HOOK
 
         if (interactive) {
             s_commands.insert(QStringLiteral("exit"), QSharedPointer<Command>(new Exit("exit")));

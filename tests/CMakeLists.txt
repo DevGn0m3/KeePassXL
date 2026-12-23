@@ -198,6 +198,8 @@ if(KPXC_FEATURE_NETWORK)
         LIBS ${TEST_LIBRARIES})
 endif()
 
+include(xl/CMakeLists.cmake) # KPXL-HOOK
+
 if(WITH_GUI_TESTS)
     add_subdirectory(gui)
 endif()
