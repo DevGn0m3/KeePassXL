@@ -146,7 +146,8 @@ private:
         return key;
     }
 
-    static void createDatabase(const QString& path, const Needle& master, const Needle& entryPassword)
+    static void
+    createDatabase(const QString& path, const Needle& master, const Needle& title, const Needle& entryPassword)
     {
         Database db;
         auto kdf = QSharedPointer<Argon2Kdf>::create(Argon2Kdf::Type::Argon2id);
@@ -158,7 +159,8 @@ private:
         QVERIFY(db.setKey(makeKey(master)));
         auto* entry = new Entry();
         entry->setUuid(QUuid::createUuid());
-        entry->setTitle("test");
+        entry->setTitle(unveil(title));
+        entry->attributes()->set("extra", unveil(entryPassword));
         entry->setPassword(unveil(entryPassword));
         entry->setGroup(db.rootGroup());
         QString error;
@@ -193,7 +195,9 @@ private slots:
             Needle::fromBytes(CryptoHash::hash(unveil(master).toUtf8(), CryptoHash::Sha256));
         const auto entryPassword = randomSecret();
         const auto entryPasswordWide = Needle::fromUtf16(unveil(entryPassword));
-        createDatabase(path, master, entryPassword);
+        const auto title = randomSecret();
+        const auto titleWide = Needle::fromUtf16(unveil(title));
+        createDatabase(path, master, title, entryPassword);
 
         auto db = QSharedPointer<Database>::create();
         QString error;
@@ -203,7 +207,9 @@ private slots:
         const QList<QPair<const char*, const Needle*>> keyMaterial = {{"master password (UTF-8)", &master},
                                                                       {"master password (UTF-16)", &masterWide},
                                                                       {"master password hash", &masterHash},
-                                                                      {"database key", &transformed}};
+                                                                      {"database key", &transformed},
+                                                                      {"entry password (UTF-8)", &entryPassword},
+                                                                      {"entry password (UTF-16)", &entryPasswordWide}};
         QStringList leaks;
         for (const auto& item : keyMaterial) {
             const int n = copies(*item.second);
@@ -212,18 +218,19 @@ private slots:
                 leaks << QString("unlocked: %1").arg(item.first);
             }
         }
-        // Needed in clear while the database is open, as proof that the scan sees it
-        const int visible = copies(entryPasswordWide);
-        qInfo("unlocked: entry password (UTF-16): %d", visible);
+        // Titles aren't hidden, so finding this one proves that the scan sees entries
+        const int visible = copies(titleWide);
+        qInfo("unlocked: entry title: %d", visible);
         QVERIFY(visible >= 1);
+
+        // And the password can still be read
+        QCOMPARE(CryptoHash::hash(db->rootGroup()->entries().first()->password().toUtf8(), CryptoHash::Sha256),
+                 CryptoHash::hash(unveil(entryPassword).toUtf8(), CryptoHash::Sha256));
 
         db.reset();
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
 
-        auto afterLock = keyMaterial;
-        afterLock << qMakePair("entry password (UTF-8)", &entryPassword)
-                  << qMakePair("entry password (UTF-16)", &entryPasswordWide);
-        for (const auto& item : afterLock) {
+        for (const auto& item : keyMaterial) {
             const int n = copies(*item.second);
             qInfo("locked: %s: %d", item.first, n);
             if (n) {

@@ -37,6 +37,11 @@ public:
     void updateBinaryPaths();
 
 private:
+    // KPXL-HOOK: in xl/NativeMessageHosts.cpp
+    bool isOwnHostEnabled(BrowserShared::SupportedBrowsers browser) const;
+    void setOwnHostEnabled(BrowserShared::SupportedBrowsers browser, bool enabled);
+    bool mayUseOfficialHost(BrowserShared::SupportedBrowsers browser) const;
+
     QString getTargetPath(BrowserShared::SupportedBrowsers browser) const;
     QString getBrowserName(BrowserShared::SupportedBrowsers browser) const;
     QString getNativeMessagePath(BrowserShared::SupportedBrowsers browser) const;

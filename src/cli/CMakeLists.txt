@@ -67,6 +67,7 @@ target_link_libraries(cli
         PUBLIC Qt6::Core)
 
 add_executable(keepassxc-cli keepassxc-cli.cpp)
+set_target_properties(keepassxc-cli PROPERTIES OUTPUT_NAME keepassxl-cli) # KPXL-HOOK
 target_link_libraries(keepassxc-cli
         PRIVATE ${GPGERROR_LIBRARIES} cli keepassxc_core line_reader)
 

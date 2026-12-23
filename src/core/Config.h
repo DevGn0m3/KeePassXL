@@ -253,6 +253,7 @@ private:
     explicit Config(QObject* parent);
     void init(const QString& configFileName, const QString& localConfigFileName);
     void migrate();
+    friend void importKeePassXCSettings(); // KPXL-HOOK
     static QPair<QString, QString> defaultConfigFiles();
 
     static QPointer<Config> m_instance;

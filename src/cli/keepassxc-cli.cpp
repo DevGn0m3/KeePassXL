@@ -96,7 +96,8 @@ int main(int argc, char** argv)
     }
 
     QCoreApplication app(argc, argv);
-    QCoreApplication::setApplicationVersion(KEEPASSXC_VERSION);
+    QCoreApplication::setApplicationName("KeePassXL"); // KPXL-HOOK
+    QCoreApplication::setApplicationVersion(KEEPASSXL_VERSION); // KPXL-HOOK
     // Cleanup code pages after cli exits
     QObject::connect(&app, &QCoreApplication::destroyed, &app, [] { Utils::resetTextStreams(); });
 
@@ -113,7 +114,7 @@ int main(int argc, char** argv)
     }
     QCommandLineParser parser;
 
-    QString description("KeePassXC command line interface.");
+    QString description("KeePassXL command line interface."); // KPXL-HOOK
     description = description.append(QObject::tr("\n\nAvailable commands:\n"));
     for (auto& command : Commands::getCommands()) {
         description = description.append(command->getDescriptionLine());

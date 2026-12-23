@@ -38,6 +38,13 @@ UpdateChecker::UpdateChecker(QObject* parent)
 {
 }
 
+// KPXL-HOOK: a beta also has to find the next beta
+static bool wantsBetas()
+{
+    return config()->get(Config::GUI_CheckForUpdatesIncludeBetas).toBool()
+           || QStringLiteral(KEEPASSXL_VERSION).contains('-');
+}
+
 UpdateChecker::~UpdateChecker()
 {
 }
@@ -55,9 +62,9 @@ void UpdateChecker::checkForUpdates(bool manuallyRequested)
     if (m_isManuallyRequested || Clock::currentSecondsSinceEpoch() >= nextCheck) {
         m_bytesReceived.clear();
 
-        QString apiUrlStr = QString("https://api.github.com/repos/keepassxreboot/keepassxc/releases");
+        QString apiUrlStr = QString("https://api.github.com/repos/DevGn0m3/KeePassXL/releases"); // KPXL-HOOK
 
-        if (!config()->get(Config::GUI_CheckForUpdatesIncludeBetas).toBool()) {
+        if (!wantsBetas()) { // KPXL-HOOK
             apiUrlStr += "/latest";
         }
 
@@ -92,14 +99,14 @@ void UpdateChecker::fetchFinished()
         QJsonDocument jsonResponse = QJsonDocument::fromJson(m_bytesReceived);
         QJsonObject jsonObject = jsonResponse.object();
 
-        if (config()->get(Config::GUI_CheckForUpdatesIncludeBetas).toBool()) {
+        if (wantsBetas()) { // KPXL-HOOK
             QJsonArray jsonArray = jsonResponse.array();
             jsonObject = jsonArray.at(0).toObject();
         }
 
         if (!jsonObject.value("tag_name").isUndefined()) {
             version = jsonObject.value("tag_name").toString();
-            hasNewVersion = compareVersions(QString(KEEPASSXC_VERSION), version);
+            hasNewVersion = compareVersions(QString(KEEPASSXL_VERSION), version); // KPXL-HOOK
         }
 
         // Check again in 7 days

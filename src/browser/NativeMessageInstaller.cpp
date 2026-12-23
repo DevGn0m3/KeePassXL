@@ -83,12 +83,7 @@ namespace
  */
 bool NativeMessageInstaller::isBrowserEnabled(SupportedBrowsers browser)
 {
-#ifdef Q_OS_WIN
-    QSettings settings(getTargetPath(browser), QSettings::NativeFormat);
-    return !settings.value("Default").isNull();
-#else
-    return QFile::exists(getNativeMessagePath(browser));
-#endif
+    return isOwnHostEnabled(browser); // KPXL-HOOK
 }
 
 /**
@@ -99,6 +94,10 @@ bool NativeMessageInstaller::isBrowserEnabled(SupportedBrowsers browser)
  */
 void NativeMessageInstaller::setBrowserEnabled(SupportedBrowsers browser, bool enabled)
 {
+    setOwnHostEnabled(browser, enabled); // KPXL-HOOK
+    if (!mayUseOfficialHost(browser)) { // KPXL-HOOK
+        return;
+    }
     if (enabled) {
 #ifdef Q_OS_WIN
         // Create a registry key
@@ -308,7 +307,7 @@ QString NativeMessageInstaller::getInstalledProxyPath() const
 #elif defined(KEEPASSXC_DIST_SNAP)
     path = "/snap/bin/keepassxc.proxy";
 #else
-    path = QCoreApplication::applicationDirPath() + QStringLiteral("/keepassxc-proxy");
+    path = QCoreApplication::applicationDirPath() + QStringLiteral("/keepassxl-proxy"); // KPXL-HOOK
 #ifdef Q_OS_WIN
     path.append(QStringLiteral(".exe"));
 #endif // #ifdef Q_OS_WIN

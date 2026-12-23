@@ -26,6 +26,7 @@
 #include <QTranslator>
 
 #include "core/Resources.h"
+#include "xl/BrandTranslator.h" // KPXL-HOOK
 
 /**
  * Install all KeePassXC and Qt translators.
@@ -65,7 +66,7 @@ bool Translator::installTranslator(const QStringList& languages, const QString& 
 {
     for (const auto& language : languages) {
         QLocale locale(language);
-        QScopedPointer<QTranslator> translator(new QTranslator(qApp));
+        QScopedPointer<QTranslator> translator(new BrandTranslator(qApp)); // KPXL-HOOK
         if (translator->load(locale, "keepassxc_", "", path)) {
             return QCoreApplication::installTranslator(translator.take());
         } else if (translator->load(locale, "keepassxc_", "", QLibraryInfo::location(QLibraryInfo::TranslationsPath))) {

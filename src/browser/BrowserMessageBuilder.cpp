@@ -19,6 +19,7 @@
 #include "BrowserShared.h"
 #include "config-keepassx.h"
 #include "core/Global.h"
+#include "xl/HybridChannel.h" // KPXL-HOOK
 
 #include <QCryptographicHash>
 #include <QJsonArray>
@@ -216,6 +217,11 @@ QString BrowserMessageBuilder::encrypt(const QString& plaintext,
         return {};
     }
 
+    if (HybridChannel::isSessionKey(secretKey)) { // KPXL-HOOK
+        const auto encoded = HybridChannel::encrypt(messageBytes, nonceBytes, secretKey).toBase64();
+        return encoded.length() > BrowserShared::SOCKET_BUFFER_SIZE ? QByteArray() : encoded;
+    }
+
     const QByteArray publicKeyBytes = base64Decode(publicKey);
     if (publicKeyBytes.length() != crypto_box_PUBLICKEYBYTES) {
         qWarning() << "Public key length" << publicKeyBytes.length() << "is invalid.";
@@ -282,6 +288,10 @@ QByteArray BrowserMessageBuilder::decrypt(const QString& encrypted,
     if (nonceBytes.length() != crypto_box_NONCEBYTES) {
         qWarning() << "Nonce length" << nonceBytes.length() << "is invalid.";
         return {};
+    }
+
+    if (HybridChannel::isSessionKey(secretKey)) { // KPXL-HOOK
+        return HybridChannel::decrypt(encryptedBytes, nonceBytes, secretKey);
     }
 
     const QByteArray publicKeyBytes = base64Decode(publicKey);

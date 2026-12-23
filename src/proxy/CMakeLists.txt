@@ -24,6 +24,7 @@ if(KPXC_FEATURE_BROWSER)
     target_link_libraries(proxy_alloc PRIVATE Qt6::Core ${BOTAN_LIBRARIES})
 
     add_executable(keepassxc-proxy ${proxy_SOURCES})
+    set_target_properties(keepassxc-proxy PROPERTIES OUTPUT_NAME keepassxl-proxy) # KPXL-HOOK
     target_link_libraries(keepassxc-proxy proxy_alloc Qt6::Core Qt6::Network)
     install(TARGETS keepassxc-proxy
             BUNDLE DESTINATION . COMPONENT Runtime

@@ -24,6 +24,7 @@
 #include <QSet>
 
 #include "core/ModifiableObject.h"
+#include "xl/MaskedAttributes.h" // KPXL-HOOK
 
 class EntryAttributes : public ModifiableObject
 {
@@ -96,7 +97,7 @@ signals:
     void reset();
 
 private:
-    QMap<QString, QString> m_attributes;
+    MaskedAttributes m_attributes; // KPXL-HOOK
     QSet<QString> m_protectedAttributes;
 };
 

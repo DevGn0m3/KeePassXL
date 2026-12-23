@@ -1,0 +1,157 @@
+name: Release
+
+# To publish a version, change utils/xl-version on master and add its section to
+# RELEASES.md. Versions with a dash, like 1.0.0-beta1, are published as
+# pre-releases. Nothing happens if the version is already published.
+on:
+  push:
+    branches: [master, 'xl-ci/**']
+    paths: [utils/xl-version, .github/workflows/xl-release.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xl-release-${{ github.ref }}
+
+jobs:
+  check:
+    if: github.repository == 'DevGn0m3/KeePassXL'
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      new: ${{ steps.version.outputs.new }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(head -n1 utils/xl-version)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-z]+[0-9]+)?$ ]] || { echo "Invalid version: $version"; exit 1; }
+          grep -qxF "## $version" RELEASES.md || { echo "RELEASES.md has no section for $version"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "$version" >/dev/null 2>&1; then echo "new=false"; else echo "new=true"; fi >> "$GITHUB_OUTPUT"
+
+  windows:
+    needs: check
+    if: needs.check.outputs.new == 'true'
+    uses: ./.github/workflows/xl-windows.yml
+
+  linux:
+    needs: check
+    if: needs.check.outputs.new == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      BOTAN: 3.9.0
+      BOTAN_COMMIT: 07e1cfe0a06b224bbb37ad534736924931184246
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build qt6-base-dev qt6-base-private-dev qt6-tools-dev qt6-tools-dev-tools \
+            qt6-l10n-tools qt6-svg-dev qt6-wayland qt6-wayland-dev libminizip-dev libpcsclite-dev libusb-1.0-0-dev \
+            libqrencode-dev libreadline-dev zlib1g-dev libxi-dev libxtst-dev libxkbcommon-dev libkeyutils-dev \
+            libgl-dev xvfb xclip dbus file
+      - uses: actions/cache@v4
+        with:
+          path: ~/botan
+          key: botan-${{ env.BOTAN_COMMIT }}
+      # Ubuntu 24.04 only has Botan 2, without post-quantum cryptography
+      - name: Build Botan
+        run: |
+          [ -d ~/botan/lib ] && exit
+          git clone -q --depth 1 -b "$BOTAN" https://github.com/randombit/botan /tmp/botan
+          cd /tmp/botan
+          [ "$(git rev-parse HEAD)" = "$BOTAN_COMMIT" ]
+          ./configure.py --prefix="$HOME/botan" --without-documentation --build-targets=shared
+          make -j"$(nproc)" && make install
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+            -DKEEPASSXC_DIST_TYPE=AppImage -DWITH_TESTS=ON -DKPXC_FEATURE_DOCS=OFF \
+            -DBOTAN_INCLUDE_DIR="$HOME/botan/include/botan-3" -DBOTAN_LIBRARY="$HOME/botan/lib/libbotan-3.so"
+          cmake --build build
+      - name: Test
+        env:
+          LD_LIBRARY_PATH: /home/runner/botan/lib
+        run: xvfb-run -a dbus-run-session -- ctest --test-dir build --output-on-failure
+      - name: Package
+        env:
+          LD_LIBRARY_PATH: /home/runner/botan/lib
+        run: utils/xl-appimage.sh build "packages/KeePassXL-${{ needs.check.outputs.version }}-linux-x86_64.AppImage"
+      - name: Run it
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+        run: |
+          app=$(ls packages/*.AppImage)
+          "$app" cli template '[Word:quechua] [Word:latin]'
+          timeout 15 xvfb-run -a "$app" && exit 1 || [ $? = 124 ]
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: packages/*
+
+  extension:
+    needs: check
+    if: needs.check.outputs.new == 'true'
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: browser-extension
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          sudo apt-get install -y librsvg2-bin
+          npm ci
+          npm run build
+          npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension
+          path: browser-extension/dist/*.zip
+
+  publish:
+    needs: [check, windows, linux, extension]
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - name: Checksums
+        run: cd files && ls -la && sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      # Lets anyone check that these files were built here, from this commit:
+      #   gh attestation verify <file> --repo DevGn0m3/KeePassXL
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: files/*
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v title="## $VERSION" '$0 == title {show=1; next} /^## / {show=0} show' RELEASES.md > notes.md
+          case "$VERSION" in *-*) pre=--prerelease ;; *) pre= ;; esac
+          gh release create "$VERSION" files/* --target "$GITHUB_SHA" --title "KeePassXL $VERSION" --notes-file notes.md $pre

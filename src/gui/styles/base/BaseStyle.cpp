@@ -68,16 +68,16 @@ namespace Phantom
         constexpr qint16 HeaderSortIndicator_Width = 12;
         constexpr qint16 TabBar_InactiveVShift = 0;
 
-        constexpr qreal TabBarTab_Rounding = 1.0;
-        constexpr qreal SpinBox_Rounding = 1.0;
-        constexpr qreal LineEdit_Rounding = 1.0;
-        constexpr qreal FrameFocusRect_Rounding = 1.0;
-        constexpr qreal PushButton_Rounding = 1.0;
-        constexpr qreal ToolButton_Rounding = 1.0;
-        constexpr qreal ProgressBar_Rounding = 1.0;
-        constexpr qreal GroupBox_Rounding = 1.0;
-        constexpr qreal SliderGroove_Rounding = 1.0;
-        constexpr qreal SliderHandle_Rounding = 1.0;
+        constexpr qreal TabBarTab_Rounding = 6.0; // KPXL-HOOK
+        constexpr qreal SpinBox_Rounding = 7.0; // KPXL-HOOK
+        constexpr qreal LineEdit_Rounding = 7.0; // KPXL-HOOK
+        constexpr qreal FrameFocusRect_Rounding = 5.0; // KPXL-HOOK
+        constexpr qreal PushButton_Rounding = 7.0; // KPXL-HOOK
+        constexpr qreal ToolButton_Rounding = 6.0; // KPXL-HOOK
+        constexpr qreal ProgressBar_Rounding = 3.0; // KPXL-HOOK
+        constexpr qreal GroupBox_Rounding = 8.0; // KPXL-HOOK
+        constexpr qreal SliderGroove_Rounding = 3.0; // KPXL-HOOK
+        constexpr qreal SliderHandle_Rounding = 6.0; // KPXL-HOOK
 
         constexpr qreal CheckMark_WidthOfHeightScale = 0.8;
         constexpr qreal PushButton_HorizontalPaddingFontHeightRatio = 1.0;
@@ -409,13 +409,13 @@ namespace Phantom
             colors[S_scrollbarSlider] = isLight ? colors[S_button] : Dc::adjustLightness(colors[S_window], 0.2);
 
             colors[S_window_outline] =
-                isLight ? Dc::adjustLightness(colors[S_window], -0.1) : Dc::adjustLightness(colors[S_window], 0.03);
+                isLight ? Dc::adjustLightness(colors[S_window], -0.1) : Dc::adjustLightness(colors[S_window], 0.17); // KPXL-HOOK
             colors[S_window_specular] = Dc::specularOf(colors[S_window]);
             colors[S_window_divider] =
                 isLight ? Dc::dividerColor(colors[S_window]) : Dc::lightDividerColor(colors[S_window]);
             colors[S_window_lighter] = Dc::lightShadeOf(colors[S_window]);
             colors[S_window_darker] = Dc::darkShadeOf(colors[S_window]);
-            colors[S_frame_outline] = isLight ? colors[S_window_outline] : Dc::adjustLightness(colors[S_window], 0.08);
+            colors[S_frame_outline] = isLight ? colors[S_window_outline] : Dc::adjustLightness(colors[S_window], 0.12); // KPXL-HOOK
             colors[S_button_specular] =
                 isLight ? Dc::specularOf(colors[S_button]) : Dc::lightSpecularOf(colors[S_button]);
             colors[S_button_pressed] = isLight ? Dc::pressedOf(colors[S_button]) : Dc::darkPressedOf(colors[S_button]);
@@ -423,7 +423,7 @@ namespace Phantom
             colors[S_button_pressed_specular] =
                 isLight ? Dc::specularOf(colors[S_button_pressed]) : Dc::lightSpecularOf(colors[S_button_pressed]);
 
-            colors[S_sliderHandle] = isLight ? colors[S_button] : Dc::adjustLightness(colors[S_button], -0.03);
+            colors[S_sliderHandle] = isLight ? colors[S_button] : Dc::adjustLightness(colors[S_button], 0.25); // KPXL-HOOK
             colors[S_sliderHandle_specular] =
                 isLight ? Dc::specularOf(colors[S_sliderHandle]) : Dc::lightSpecularOf(colors[S_sliderHandle]);
             colors[S_sliderHandle_pressed] =

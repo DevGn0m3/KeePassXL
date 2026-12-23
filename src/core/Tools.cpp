@@ -51,7 +51,8 @@ namespace Tools
     QString debugInfo()
     {
         QString debugInfo = "KeePassXC - ";
-        debugInfo.append(QObject::tr("Version %1").arg(KEEPASSXC_VERSION).append("\n"));
+        debugInfo.append(QObject::tr("Version %1").arg(KEEPASSXL_VERSION).append("\n")); // KPXL-HOOK
+        debugInfo.append(QStringLiteral("KeePassXC %1\n").arg(KEEPASSXC_VERSION)); // KPXL-HOOK
         debugInfo.append(QObject::tr("Build Type: %1").arg(KEEPASSXC_BUILD_TYPE).append("\n"));
 
         QString commitHash;

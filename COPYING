@@ -296,6 +296,13 @@ Files: src/xl/*
        tests/xl/*
        utils/xl-sync.sh
        utils/xl-build-wordlists.py
+       utils/xl-appimage.sh
+       share/xl/*
+       share/icons/application/256x256/apps/keepassxc.png
+       share/icons/application/scalable/apps/keepassxc*.svg
+       share/icons/application/scalable/mimetypes/application-x-keepassxc.svg
+       share/windows/keepassxc*.ico
+       logo.png
 Copyright: 2026, KeePassXL Team
 License: GPL-2 or GPL-3
 
@@ -366,3 +373,10 @@ Copyright: Mikko Luukko, Aleksi Sahala, Sam Hardwick, Krister Lindén and other 
 License: CC-BY-SA-3.0 (RIAO) and CC-BY-SA-4.0 (PISANDUB)
 Comment: derived from UD_Akkadian-RIAO and UD_Akkadian-PISANDUB (https://universaldependencies.org)
  by utils/xl-build-wordlists.py, which keeps dictionary forms reduced to a-z
+
+Files: browser-extension/*
+Copyright: 2026, KeePassXL Team
+License: GPL-3
+Comment: builds on KeePassXC-Browser (https://github.com/keepassxreboot/keepassxc-browser),
+ Copyright KeePassXC Team, GPL-3, and on @noble/post-quantum and @noble/hashes,
+ Copyright Paul Miller, MIT

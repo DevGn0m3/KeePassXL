@@ -590,7 +590,7 @@ QPair<QString, QString> Config::defaultConfigFiles()
 {
     // Check if we are running in portable mode, if so store the config files local to the app
     if (isPortable()) {
-        return {portableConfigDir().append("/keepassxc.ini"), portableConfigDir().append("/keepassxc_local.ini")};
+        return {portableConfigDir().append("/keepassxl.ini"), portableConfigDir().append("/keepassxl_local.ini")}; // KPXL-HOOK
     }
 
     QString configPath;
@@ -604,7 +604,7 @@ QPair<QString, QString> Config::defaultConfigFiles()
     localConfigPath = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
 #else
     // On case-sensitive Operating Systems, force use of lowercase app directories
-    configPath = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/keepassxc";
+    configPath = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/keepassxl"; // KPXL-HOOK
     // Qt does not support XDG_STATE_HOME yet, change this once XDG_STATE_HOME is added
     // TODO: Replace with QStandardPaths::StateLocation when we move to Qt 6.7 as min version (Ubuntu Resolute).
     QString xdgStateHome = QFile::decodeName(qgetenv("XDG_STATE_HOME"));
@@ -615,7 +615,7 @@ QPair<QString, QString> Config::defaultConfigFiles()
         xdgStateHome = QDir::homePath() + "/.local/state";
     }
 
-    localConfigPath = xdgStateHome + "/keepassxc";
+    localConfigPath = xdgStateHome + "/keepassxl"; // KPXL-HOOK
 #endif
 
     QString suffix;
@@ -623,8 +623,8 @@ QPair<QString, QString> Config::defaultConfigFiles()
     suffix = "_debug";
 #endif
 
-    configPath += QString("/keepassxc%1.ini").arg(suffix);
-    localConfigPath += QString("/keepassxc%1.ini").arg(suffix);
+    configPath += QString("/keepassxl%1.ini").arg(suffix); // KPXL-HOOK
+    localConfigPath += QString("/keepassxl%1.ini").arg(suffix); // KPXL-HOOK
 
     // Allow overriding the default location with env vars
     const auto& env = QProcessEnvironment::systemEnvironment();

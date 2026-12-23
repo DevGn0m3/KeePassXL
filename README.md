@@ -28,7 +28,7 @@ By creating an unpredictable "Blind Entropy" sentence structure, KeePassXL effec
 
 ## ⚡ The Evolution: Intelligent Passphrases
 
-In the password generator's **Template** tab (or `keepassxc-cli template`), you write the structure and KeePassXL fills it with random choices from the operating system's generator:
+In the password generator's **Template** tab (or `keepassxl-cli template`), you write the structure and KeePassXL fills it with random choices from the operating system's generator:
 
 `[Word:ES:title] [Word:EN] [Word:ES]-[Pattern:dds]`
 
@@ -49,7 +49,8 @@ In the password generator's **Template** tab (or `keepassxc-cli template`), you 
 * The master password hash, key file and database key are stored XORed with a random mask that changes on every use. Both parts are kept in separate locked allocations.
 * Temporary copies of those keys are wiped as soon as they are used. On Linux, everything the process frees is wiped too. On Windows, so is everything that Qt frees.
 * A test scans the process's own memory and fails if it finds the master password or those keys, with the database open or closed.
-* **Limits:** entries are still in clear while the database is unlocked. An attacker who can read the whole memory and knows KeePassXL can rebuild a masked key.
+* Passwords and additional attributes of the entries are masked too, and only exist in clear while they are being used.
+* **Limits:** titles, user names, URLs, notes, attachments and TOTP secrets are in clear while the database is unlocked. An attacker who can read the whole memory and knows KeePassXL can rebuild a masked key.
 
 ### Who can connect as a browser
 A program that copies the extension's keys from your browser profile could ask KeePassXC for passwords. KeePassXL also checks which program opened the connection:
@@ -59,8 +60,20 @@ A program that copies the extension's keys from your browser profile could ask K
 * To turn it off or forget allowed programs: **Settings → Browser Integration → Advanced**.
 * **Limits:** it can't detect code injected into the browser itself. On macOS it isn't available yet.
 
-### Windows
-Each version of `master` is built and tested on Windows. Download the ZIP from the latest run of [the Windows workflow](https://github.com/DevGn0m3/KeePassXL/actions/workflows/xl-windows.yml); it works without installing. It isn't digitally signed, so Windows may show a warning.
+### Post-quantum browser channel
+KeePassXL-Browser, KeePassXL's own extension, agrees on its session key with X25519 **and** ML-KEM-1024, so both would have to be broken. It refuses to connect without the post-quantum part. The official KeePassXC-Browser extension also works, with its usual encryption.
+
+* **Chrome, Edge, Brave and Vivaldi:** download the *chromium* ZIP from [Releases](https://github.com/DevGn0m3/KeePassXL/releases), unzip it, open `chrome://extensions`, turn on **Developer mode** and choose **Load unpacked**.
+* **Firefox:** it isn't signed by Mozilla yet, so it can only be loaded temporarily, from `about:debugging`.
+* Its source and how to build it are in [browser-extension](browser-extension).
+
+### Next to KeePassXC
+Both can be installed. KeePassXL has its own settings, and copies KeePassXC's the first time it runs. The official extension can only talk to one of them: it stays with KeePassXC if it was there first, unless you change it in **Settings → Browser Integration → Advanced**.
+
+### Download
+From [Releases](https://github.com/DevGn0m3/KeePassXL/releases): a Windows installer, a portable ZIP and a Linux AppImage. They aren't signed with a commercial certificate, so Windows may show a warning. To check that a file was built here from the public source:
+
+`gh attestation verify <file> --repo DevGn0m3/KeePassXL`
 
 ---
 
@@ -79,7 +92,7 @@ KeePassXL inherits all the rock-solid, production-grade features of the KeePassX
 
 ### Advanced Capabilities
 * **System Integrations:** SSH Agent integration and FreeDesktop.org Secret Service capabilities (to seamlessly replace Gnome Keyring, etc.).
-* **Command Line Utility:** Full access to your vault via `keepassxc-cli`.
+* **Command Line Utility:** Full access to your vault via `keepassxl-cli`.
 * **Deep Diagnostic Reports:** Database password health tracking, HIBP (Have I Been Pwned) integration, and password auditing statistics.
 * **Cipher Choices:** AES-256, Twofish, and ChaCha20 encryption standards.
 
@@ -101,7 +114,9 @@ Please check our [Issue Tracker](https://github.com) and filter by the **"Help W
 ### Updating from KeePassXC
 KeePassXL shares git history with KeePassXC, so updates are ordinary merges:
 
-* Every Monday a GitHub Action merges the latest stable KeePassXC, builds it, runs the tests and opens a pull request. Merge it with **Create a merge commit**, never squash or rebase.
+* Every Monday a GitHub Action merges the latest stable KeePassXC, builds it, runs the tests and opens a pull request that lists what is new, sorted into security, fixes and features. Nothing reaches `master` until someone decides.
+* To adopt everything, merge it with **Create a merge commit**, never squash or rebase. To adopt only some changes, use `git cherry-pick -x`.
+* `utils/xl-sync.sh --report` shows the same list at any time.
 * To do it by hand: `utils/xl-sync.sh`.
 
 KeePassXL's own code lives in `src/xl/` and `tests/xl/`, which don't exist upstream. The few lines that connect it to upstream files are marked `KPXL-HOOK`, and both the script and the tests fail if an update drops one.

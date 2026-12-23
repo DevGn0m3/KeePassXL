@@ -26,6 +26,7 @@
 #include "gui/osutils/OSUtils.h"
 #include "gui/styles/dark/DarkStyle.h"
 #include "gui/styles/light/LightStyle.h"
+#include "xl/ModernStyle.h" // KPXL-HOOK
 
 #include <QFileInfo>
 #include <QFileOpenEvent>
@@ -66,7 +67,7 @@ Application::Application(int& argc, char** argv)
 #endif
 
     // Build identifier
-    auto identifier = QStringLiteral("keepassxc");
+    auto identifier = QStringLiteral("keepassxl"); // KPXL-HOOK
     auto username = Tools::cleanUsername();
     if (!username.isEmpty()) {
         identifier += QChar('-') + username;
@@ -175,12 +176,12 @@ void Application::applyTheme()
     }
     QPixmapCache::clear();
     if (appTheme == "light") {
-        auto* s = new LightStyle;
+        auto* s = new ModernLightStyle; // KPXL-HOOK
         setPalette(s->standardPalette());
         setStyle(s);
         m_darkTheme = false;
     } else if (appTheme == "dark") {
-        auto* s = new DarkStyle;
+        auto* s = new ModernDarkStyle; // KPXL-HOOK
         setPalette(s->standardPalette());
         setStyle(s);
         m_darkTheme = true;

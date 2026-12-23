@@ -54,7 +54,8 @@ void UpdateCheckDialog::showUpdateCheckResponse(bool hasUpdate, const QString& v
         m_ui->statusLabel->setText(
             tr("<strong>A new version is available.</strong><br/>"
                "KeePassXC %1 can be <a href=\"https://keepassxc.org/download/\">downloaded here</a>.")
-                .arg(version, KEEPASSXC_VERSION));
+                .arg(version, KEEPASSXL_VERSION)
+                .replace("keepassxc.org/download/", "github.com/DevGn0m3/KeePassXL/releases")); // KPXL-HOOK
     } else {
         m_ui->statusLabel->setText(tr("You have the latest version of KeePassXC"));
     }

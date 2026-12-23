@@ -17,6 +17,9 @@
 
 #include "PeerIdentity.h"
 
+#include "config-keepassx.h"
+
+#include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -107,6 +110,11 @@ namespace
         peer.proxyPath = QFile::symLinkTarget(proxy);
         // Compares files instead of names: a sandbox can show any path it wants
         peer.genuineProxy = isSameFile(proxy, expectedProxy);
+#ifdef KEEPASSXC_DIST_APPIMAGE
+        // Each run of an AppImage mounts it somewhere else, so compare with our own copy instead
+        const auto bundled = hashOf(QCoreApplication::applicationDirPath() + "/keepassxl-proxy");
+        peer.genuineProxy |= !bundled.isEmpty() && hashOf(proxy) == bundled;
+#endif
 
         const auto parent = parentOf(credentials.pid);
         if (parent <= 1) {

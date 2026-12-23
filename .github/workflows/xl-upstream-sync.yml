@@ -38,6 +38,8 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           before=$(git rev-parse HEAD)
+          utils/xl-sync.sh --report > "$RUNNER_TEMP/report.md"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
           utils/xl-sync.sh 2>&1 | tee sync.log
           [ "$(git rev-parse HEAD)" = "$before" ] || echo "changed=true" >> "$GITHUB_OUTPUT"
         shell: bash
@@ -72,12 +74,20 @@ jobs:
           GH_TOKEN: ${{ secrets.XL_SYNC_TOKEN || github.token }}
         run: |
           title=$(git log -1 --format=%s)
+          {
+            echo "It builds and passes the tests with KeePassXL's changes. You decide:"
+            echo
+            echo "- **Everything:** merge this with **Create a merge commit**. Squashing or rebasing loses the shared history that future updates need."
+            echo "- **Only some changes:** close this and use \`git cherry-pick -x <commit>\` with the ones you want."
+            echo
+            cat "$RUNNER_TEMP/report.md"
+          } > "$RUNNER_TEMP/body.md"
           git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/upstream-sync
           if [ -z "$(gh pr list --head upstream-sync --state open --json number --jq '.[].number')" ]; then
             gh pr create --base master --head upstream-sync --title "$title" \
-              --body "KeePassXC update. It builds and passes the tests with KeePassXL's changes. Use **Create a merge commit**: squashing or rebasing loses the shared history that future updates need."
+              --body-file "$RUNNER_TEMP/body.md"
           else
-            gh pr edit upstream-sync --title "$title"
+            gh pr edit upstream-sync --title "$title" --body-file "$RUNNER_TEMP/body.md"
           fi
 
       - name: Report a failed sync

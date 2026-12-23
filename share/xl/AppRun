@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Entry point of KeePassXL's AppImage: the app, "cli ..." or the browser proxy
+
+export PATH="$APPDIR/usr/bin:$PATH"
+
+case "$(basename "$ARGV0")" in
+    keepassxl-cli*) set -- cli "$@" ;;
+    keepassxl-proxy*) set -- proxy "$@" ;;
+esac
+
+case "$1" in
+    cli)
+        shift
+        exec keepassxl-cli "$@"
+        ;;
+    proxy)
+        shift
+        exec keepassxl-proxy "$@"
+        ;;
+    chrome-extension://*) # Chromium passes the extension that is calling
+        exec keepassxl-proxy "$@"
+        ;;
+esac
+# Firefox passes the manifest and the extension's id
+case "$2" in
+    keepassxl-browser@keepassxl | keepassxc-browser@keepassxc.org) exec keepassxl-proxy "$@" ;;
+esac
+
+# Add the menu entry and the icon, and keep them up to date
+data="${XDG_DATA_HOME:-$HOME/.local/share}"
+if [ -n "$APPIMAGE" ]; then
+    mkdir -p "$data/applications" "$data/icons/hicolor/256x256/apps"
+    cp -u "$APPDIR/usr/share/icons/hicolor/256x256/apps/keepassxl.png" "$data/icons/hicolor/256x256/apps/"
+    sed "s|^Exec=.*|Exec=\"$APPIMAGE\" %f|; s|^TryExec=.*|TryExec=$APPIMAGE|" \
+        "$APPDIR/usr/share/applications/org.keepassxl.KeePassXL.desktop" \
+        >"$data/applications/org.keepassxl.KeePassXL.desktop"
+fi
+
+exec keepassxl "$@"

@@ -35,7 +35,9 @@ if(KPXC_FEATURE_BROWSER)
             CustomTableWidget.cpp
             NativeMessageInstaller.cpp
             PasskeyUtils.cpp
-            ../xl/PeerGuard.cpp # KPXL-HOOK
+            ../xl/HybridChannel.cpp # KPXL-HOOK
+            ../xl/NativeMessageHosts.cpp
+            ../xl/PeerGuard.cpp
             ../xl/PeerIdentity.cpp)
 
     add_library(browser STATIC ${browser_SOURCES})

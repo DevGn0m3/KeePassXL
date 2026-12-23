@@ -331,10 +331,11 @@ AboutDialog::AboutDialog(QWidget* parent)
     setWindowFlags(Qt::Sheet);
     setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
 
-    m_ui->nameLabel->setText(m_ui->nameLabel->text().replace("${VERSION}", KEEPASSXC_VERSION));
+    m_ui->nameLabel->setText(m_ui->nameLabel->text().replace("${VERSION}", KEEPASSXL_VERSION)); // KPXL-HOOK
     QFont nameLabelFont = m_ui->nameLabel->font();
     nameLabelFont.setPointSize(nameLabelFont.pointSize() + 4);
     m_ui->nameLabel->setFont(nameLabelFont);
+    m_ui->nameLabel->setText(m_ui->nameLabel->text() + basedOnKeePassXC()); // KPXL-HOOK
 
     m_ui->iconLabel->setPixmap(icons()->applicationIcon().pixmap(48));
 

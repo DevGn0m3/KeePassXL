@@ -35,6 +35,7 @@
 namespace
 {
     const QString EnabledKey = QStringLiteral("Browser/VerifyPrograms");
+    const QString PreferKey = QStringLiteral("Browser/PreferKeePassXL");
     const QString AllowedKey = QStringLiteral("Browser/AllowedPrograms");
 
     // Limits what a program can do by connecting over and over
@@ -199,6 +200,11 @@ void PeerGuard::setEnabled(bool enabled)
     settings().setValue(EnabledKey, enabled);
 }
 
+bool PeerGuard::prefersKeePassXL()
+{
+    return settings().value(PreferKey, false).toBool();
+}
+
 QStringList PeerGuard::allowedPeers()
 {
     return settings().value(AllowedKey).toStringList();
@@ -236,7 +242,14 @@ void PeerGuard::addSettings(QWidget* page)
     });
     update();
 
+    auto* prefer = new QCheckBox(tr("Use KeePassXL with the official extension even if KeePassXC is installed"), group);
+    prefer->setObjectName("checkPreferKeePassXL");
+    prefer->setToolTip(tr("The official KeePassXC-Browser extension can only talk to one of the two programs"));
+    prefer->setChecked(prefersKeePassXL());
+    connect(prefer, &QCheckBox::toggled, group, [](bool checked) { settings().setValue(PreferKey, checked); });
+
     auto* content = new QVBoxLayout(group);
+    content->addWidget(prefer);
     content->addWidget(verify);
     content->addWidget(forget, 0, Qt::AlignLeft);
     // Before the spacer that ends the page

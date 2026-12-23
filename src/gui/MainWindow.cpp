@@ -76,7 +76,7 @@
 #include "mainwindowadaptor.h"
 #endif
 
-const QString MainWindow::BaseWindowTitle = "KeePassXC";
+const QString MainWindow::BaseWindowTitle = "KeePassXL"; // KPXL-HOOK
 
 MainWindow* g_MainWindow = nullptr;
 MainWindow* getMainWindow()
@@ -99,7 +99,7 @@ MainWindow::MainWindow()
     new MainWindowAdaptor(this);
     QDBusConnection dbus = QDBusConnection::sessionBus();
     dbus.registerObject("/keepassxc", this);
-    dbus.registerService("org.keepassxc.KeePassXC.MainWindow");
+    dbus.registerService("org.keepassxl.KeePassXL.MainWindow"); // KPXL-HOOK
 #endif
 
     setAcceptDrops(true);

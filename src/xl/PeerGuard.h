@@ -59,6 +59,8 @@ public:
 
     static bool isEnabled();
     static void setEnabled(bool enabled);
+    // Whether to answer the official extension even if KeePassXC does too
+    static bool prefersKeePassXL();
     static QStringList allowedPeers();
     static void forgetAllowedPeers();
 

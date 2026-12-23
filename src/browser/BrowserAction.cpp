@@ -22,6 +22,7 @@
 #include "PasskeyUtils.h"
 #include "core/Global.h"
 #include "core/Tools.h"
+#include "xl/HybridChannel.h" // KPXL-HOOK
 
 #include <QJsonDocument>
 #include <QLocalSocket>
@@ -140,6 +141,11 @@ QJsonObject BrowserAction::handleChangePublicKeys(const QJsonObject& json, const
     auto response = browserMessageBuilder()->buildMessage(browserMessageBuilder()->incrementNonce(nonce));
     response["action"] = action;
     response["publicKey"] = keyPair.first;
+
+    // KPXL-HOOK: post-quantum key exchange, if the extension supports it
+    if (const auto session = HybridChannel::accept(json, keyPair.first, keyPair.second, response); !session.isEmpty()) {
+        m_secretKey = session;
+    }
 
     return response;
 }

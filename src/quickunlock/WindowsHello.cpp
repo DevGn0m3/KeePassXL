@@ -40,7 +40,7 @@ using namespace Windows::Storage::Streams;
 
 namespace
 {
-    const std::wstring s_winHelloKeyName{L"keepassxc_winhello"};
+    const std::wstring s_winHelloKeyName{L"keepassxl_winhello"}; // KPXL-HOOK
     int g_promptFocusCount = 0;
 
     void queueSecurityPromptFocus(int delay = 500)

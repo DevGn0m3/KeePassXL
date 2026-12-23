@@ -1,17 +1,18 @@
 name: Windows
 
-# Builds and tests KeePassXL on Windows. The run's artifact is a ZIP that works without installing.
+# Builds and tests KeePassXL on Windows, and packages an installer and a portable ZIP.
 on:
   push:
-    branches: [master, xl-windows]
+    branches: [master, 'xl-ci/**']
   pull_request:
   workflow_dispatch:
+  workflow_call: # from the release workflow
 
 permissions:
   contents: read
 
 concurrency:
-  group: xl-windows-${{ github.ref }}
+  group: xl-windows-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -76,20 +77,53 @@ jobs:
           call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
           cmake --install build --prefix dist || exit /b 1
           copy "%VCToolsRedistDir%x64\Microsoft.VC143.CRT\*.dll" dist || exit /b 1
-          dir dist
-          dist\keepassxc-cli.exe template "[Word:quechua] [Word:latin]" || exit /b 1
+          dist\keepassxl-cli.exe template "[Word:quechua] [Word:latin]" || exit /b 1
 
       - name: Check that the packaged app starts
         shell: pwsh
         run: |
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
-          $app = Start-Process dist\KeePassXC.exe -PassThru
+          $app = Start-Process dist\KeePassXL.exe -PassThru
           Start-Sleep 8
           if ($app.HasExited) { throw "Exited with code $($app.ExitCode)" }
           $app | Stop-Process
 
+      - name: Make installer and portable ZIP
+        shell: pwsh
+        run: |
+          $version = (Get-Content utils\xl-version -TotalCount 1).Trim()
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DVersion=$version" "/DSource=$PWD\dist" "/DOutput=$PWD\packages" share\xl\keepassxl.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # With this file, settings stay in the program's folder
+          New-Item dist\.portable -ItemType File | Out-Null
+          Compress-Archive -Path dist\* -DestinationPath "packages\KeePassXL-$version-windows-x64-portable.zip"
+
       - uses: actions/upload-artifact@v4
         with:
           name: KeePassXL-windows-x64
-          path: dist
+          path: packages/*
           retention-days: 90
+
+      - name: Install, run and uninstall
+        shell: pwsh
+        timeout-minutes: 10
+        run: |
+          function Run($file, $arguments) {
+            $process = Start-Process $file -PassThru -ArgumentList $arguments
+            if (-not $process.WaitForExit(180000)) {
+              Get-Content setup.log -Tail 40 -ErrorAction Ignore
+              Get-Process | Where-Object MainWindowTitle | Format-Table Name, MainWindowTitle | Out-Host
+              throw "$file didn't finish"
+            }
+            if ($process.ExitCode) { Get-Content setup.log -Tail 40; throw "$file failed: $($process.ExitCode)" }
+          }
+          $dir = "$env:ProgramFiles\KeePassXL"
+          Run (Get-Item packages\*-setup.exe).FullName "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=setup.log"
+          Write-Host "Installed"
+          # Not --version: without a console, Qt shows it in a window
+          & "$dir\keepassxl-cli.exe" template "[Word:guarani]"
+          if ($LASTEXITCODE) { throw "The installed program doesn't run" }
+          Run "$dir\unins000.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART"
+          # The uninstaller finishes from a copy of itself
+          for ($i = 0; (Test-Path "$dir\KeePassXL.exe") -and $i -lt 30; $i++) { Start-Sleep 1 }
+          if (Test-Path "$dir\KeePassXL.exe") { throw "Not uninstalled" }

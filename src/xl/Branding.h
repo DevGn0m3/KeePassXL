@@ -18,6 +18,8 @@
 #ifndef KEEPASSXL_BRANDING_H
 #define KEEPASSXL_BRANDING_H
 
+#include "config-keepassx.h"
+
 #include <QLabel>
 
 /**
@@ -32,6 +34,12 @@ inline void applyKeePassXLLinks(QWidget* widget)
             label->setText(text.replace("github.com/keepassxreboot/keepassxc/", "github.com/DevGn0m3/KeePassXL/"));
         }
     }
+}
+
+inline QString basedOnKeePassXC()
+{
+    return QStringLiteral("<div style=\"font-size: small; font-weight: normal\">%1</div>")
+        .arg(QObject::tr("Based on %1 %2").arg(QStringLiteral("KeePassXC"), KEEPASSXC_VERSION));
 }
 
 #endif // KEEPASSXL_BRANDING_H
