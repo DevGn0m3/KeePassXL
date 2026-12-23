@@ -25,6 +25,10 @@ REMOVED=(.tx/config CODE-OF-CONDUCT.md SECURITY.md codecov.yaml sonar-project.pr
 # file:expected number of KPXL-HOOK marks
 HOOKS=(
     src/CMakeLists.txt:1
+    src/browser/BrowserHost.cpp:5
+    src/browser/BrowserHost.h:3
+    src/browser/BrowserSettingsWidget.cpp:2
+    src/browser/CMakeLists.txt:1
     src/cli/CMakeLists.txt:1
     src/cli/Command.cpp:2
     src/core/Database.cpp:7
@@ -42,6 +46,7 @@ HOOKS=(
     src/keys/PasswordKey.h:2
     tests/CMakeLists.txt:1
     tests/TestCli.cpp:2
+    tests/TestDatabase.cpp:1
 )
 
 check_hooks() {

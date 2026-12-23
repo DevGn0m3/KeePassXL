@@ -17,12 +17,16 @@
 
 #include "MaskedKey.h"
 
+#include "ScrubbingFree.h"
 #include "crypto/Random.h"
 
 #include <QMutexLocker>
 
 namespace
 {
+    // Runs at startup in every program that handles keys
+    [[maybe_unused]] const bool s_scrubbingFree = installScrubbingFree();
+
     Botan::secure_vector<uint8_t> randomMask(size_t size)
     {
         Botan::secure_vector<uint8_t> mask(size);

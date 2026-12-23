@@ -17,6 +17,7 @@
 
 #include "BrowserHost.h"
 #include "BrowserShared.h"
+#include "xl/PeerGuard.h" // KPXL-HOOK
 
 #include <QJsonDocument>
 #include <QLocalServer>
@@ -33,6 +34,7 @@
 
 BrowserHost::BrowserHost(QObject* parent)
     : QObject(parent)
+    , m_peerGuard(new PeerGuard(this)) // KPXL-HOOK
 {
     m_localServer = new QLocalServer(this);
     m_localServer->setSocketOptions(QLocalServer::UserAccessOption);
@@ -61,9 +63,20 @@ void BrowserHost::proxyConnected()
 {
     auto socket = m_localServer->nextPendingConnection();
     if (socket) {
+        m_peerGuard->check(socket, [this, socket] { acceptProxy(socket); }); // KPXL-HOOK
+    }
+}
+
+// KPXL-HOOK: the rest of proxyConnected(), once the program has been verified
+void BrowserHost::acceptProxy(QLocalSocket* socket)
+{
+    if (socket) {
         m_socketList.append(socket);
         connect(socket, SIGNAL(readyRead()), this, SLOT(readProxyMessage()));
         connect(socket, SIGNAL(disconnected()), this, SLOT(proxyDisconnected()));
+        if (socket->bytesAvailable() > 0) { // KPXL-HOOK: arrived while waiting for the user
+            emit socket->readyRead();
+        }
     }
 }
 

@@ -47,9 +47,20 @@ In the password generator's **Template** tab (or `keepassxc-cli template`), you 
 
 ### Keys in memory
 * The master password hash, key file and database key are stored XORed with a random mask that changes on every use. Both parts are kept in separate locked allocations.
-* Temporary copies of those keys are wiped as soon as they are used. On Linux, everything the process frees is wiped too.
+* Temporary copies of those keys are wiped as soon as they are used. On Linux, everything the process frees is wiped too. On Windows, so is everything that Qt frees.
 * A test scans the process's own memory and fails if it finds the master password or those keys, with the database open or closed.
 * **Limits:** entries are still in clear while the database is unlocked. An attacker who can read the whole memory and knows KeePassXL can rebuild a masked key.
+
+### Who can connect as a browser
+A program that copies the extension's keys from your browser profile could ask KeePassXC for passwords. KeePassXL also checks which program opened the connection:
+
+* Known browsers installed where only an administrator can write connect without questions. On Windows, their digital signature is checked too.
+* Anything else waits until you choose **Block**, **Allow this time** or **Always allow**. If an allowed program is replaced by another one, you are asked again.
+* To turn it off or forget allowed programs: **Settings → Browser Integration → Advanced**.
+* **Limits:** it can't detect code injected into the browser itself. On macOS it isn't available yet.
+
+### Windows
+Each version of `master` is built and tested on Windows. Download the ZIP from the latest run of [the Windows workflow](https://github.com/DevGn0m3/KeePassXL/actions/workflows/xl-windows.yml); it works without installing. It isn't digitally signed, so Windows may show a warning.
 
 ---
 

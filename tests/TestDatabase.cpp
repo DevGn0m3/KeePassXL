@@ -284,6 +284,8 @@ void TestDatabase::testExternallyModified()
     db->metadata()->setName("test2");
     QVERIFY(db->save(Database::Atomic, {}, &error));
 
+    // KPXL-HOOK: Qt compares modification times, and on Windows two changes within 16 ms can share one
+    QTest::qWait(100);
     QSignalSpy spyFileChanged(db.data(), &Database::databaseFileChanged);
     QVERIFY(tempFile.copyFromFile(dbFileName));
     QTRY_COMPARE(spyFileChanged.count(), 1);

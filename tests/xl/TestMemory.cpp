@@ -25,12 +25,20 @@
 #include "format/KeePass2.h"
 #include "keys/CompositeKey.h"
 #include "keys/PasswordKey.h"
+#include "xl/ScrubbingFree.h"
+#include "xl/SecretBytes.h"
 
 #include <QFile>
 #include <QTemporaryDir>
 #include <QTest>
 
 #include <cstring>
+
+#ifdef Q_OS_WIN
+#undef NOMINMAX
+#define NOMINMAX
+#include <windows.h>
+#endif
 
 /**
  * Looks for secrets in this process's own memory, the way a memory dump would.
@@ -63,7 +71,7 @@ private:
 
     static QString unveil(const Needle& needle)
     {
-        auto bytes = needle.veiled;
+        SecretBytes bytes(QByteArray(needle.veiled.constData(), needle.veiled.size()));
         for (auto& c : bytes) {
             c ^= Veil;
         }
@@ -100,6 +108,18 @@ private:
     {
         int found = 0;
         const auto tail = needle.veiled.mid(needle.veiled.size() / 2);
+#ifdef Q_OS_WIN
+        MEMORY_BASIC_INFORMATION region;
+        const char* address = nullptr;
+        while (VirtualQuery(address, &region, sizeof(region)) == sizeof(region)) {
+            const auto* base = static_cast<const char*>(region.BaseAddress);
+            if (region.State == MEM_COMMIT && (region.Protect == PAGE_READWRITE || region.Protect == PAGE_WRITECOPY)) {
+                found += countIn(base, static_cast<qint64>(region.RegionSize), tail);
+            }
+            address = base + region.RegionSize;
+        }
+        return found;
+#else
         QFile maps("/proc/self/maps");
         if (!maps.open(QIODevice::ReadOnly)) {
             return -1;
@@ -116,6 +136,7 @@ private:
             found += countIn(reinterpret_cast<const char*>(start), static_cast<qint64>(end - start), tail);
         }
         return found;
+#endif
     }
 
     static QSharedPointer<CompositeKey> makeKey(const Needle& password)
@@ -147,10 +168,11 @@ private:
 private slots:
     void initTestCase()
     {
-#ifndef Q_OS_LINUX
-        QSKIP("Needs /proc/self/maps");
+#if !defined(Q_OS_LINUX) && !defined(Q_OS_WIN)
+        QSKIP("Not implemented on this platform");
 #endif
         QVERIFY(Crypto::init());
+        QVERIFY(installScrubbingFree());
     }
 
     void testScannerFindsCopies()

@@ -5,3 +5,7 @@ set_tests_properties(testxlhooks PROPERTIES ENVIRONMENT "LANG=en_US.UTF-8;QT_QPA
 add_unit_test(NAME testxlmemory SOURCES xl/TestMemory.cpp LIBS ${TEST_LIBRARIES})
 add_unit_test(NAME testxlimporter SOURCES xl/TestWordListImporter.cpp LIBS testsupport ${TEST_LIBRARIES})
 set_tests_properties(testxlimporter PROPERTIES ENVIRONMENT "LANG=en_US.UTF-8;QT_QPA_PLATFORM=offscreen")
+if(KPXC_FEATURE_BROWSER)
+    add_unit_test(NAME testxlpeerguard SOURCES xl/TestPeerGuard.cpp LIBS browser testsupport ${TEST_LIBRARIES})
+    set_tests_properties(testxlpeerguard PROPERTIES ENVIRONMENT "LANG=en_US.UTF-8;QT_QPA_PLATFORM=offscreen")
+endif()

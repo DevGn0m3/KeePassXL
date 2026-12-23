@@ -23,7 +23,13 @@
  * the C library's, so defining free() and realloc() here covers Qt as well.
  *
  * The real free() is looked up with RTLD_NEXT to respect preloaded allocators.
+ *
+ * Windows has no such precedence. There, the entries for free() and realloc() in
+ * Qt6Core.dll's own import table are pointed to versions that wipe first. Only
+ * this process's copy of the table changes.
  */
+
+#include "ScrubbingFree.h"
 
 #include <cstddef>
 
@@ -108,5 +114,115 @@ extern "C" __attribute__((visibility("default"))) void* realloc(void* ptr, size_
     memcpy(moved, ptr, size < available ? size : available);
     free(ptr);
     return moved;
+}
+#endif
+
+#if defined(_WIN32) && !defined(__SANITIZE_ADDRESS__)
+// clang-format off
+#undef NOMINMAX
+#define NOMINMAX
+#include <windows.h>
+#include <malloc.h>
+// clang-format on
+#include <cstring>
+
+namespace
+{
+    using FreeFunction = void(__cdecl*)(void*);
+    using ReallocFunction = void*(__cdecl*)(void*, size_t);
+
+    FreeFunction s_free = nullptr;
+    ReallocFunction s_realloc = nullptr;
+
+    void __cdecl scrubbingFree(void* ptr)
+    {
+        if (ptr) {
+            SecureZeroMemory(ptr, _msize(ptr));
+            s_free(ptr);
+        }
+    }
+
+    void* __cdecl scrubbingRealloc(void* ptr, size_t size)
+    {
+        if (!ptr || size == 0) {
+            if (ptr) {
+                SecureZeroMemory(ptr, _msize(ptr));
+            }
+            return s_realloc(ptr, size);
+        }
+        const size_t available = _msize(ptr);
+        void* moved = s_realloc(nullptr, size);
+        if (!moved) {
+            return nullptr;
+        }
+        memcpy(moved, ptr, size < available ? size : available);
+        scrubbingFree(ptr);
+        return moved;
+    }
+
+    bool replaceImport(HMODULE module, const char* function, void* replacement, void** original)
+    {
+        auto* base = reinterpret_cast<unsigned char*>(module);
+        const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(base);
+        const auto* headers = reinterpret_cast<const IMAGE_NT_HEADERS*>(base + dos->e_lfanew);
+        const auto& directory = headers->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
+        if (!directory.VirtualAddress) {
+            return false;
+        }
+        for (auto* library = reinterpret_cast<const IMAGE_IMPORT_DESCRIPTOR*>(base + directory.VirtualAddress);
+             library->Name;
+             ++library) {
+            if (!library->OriginalFirstThunk) {
+                continue;
+            }
+            auto* names = reinterpret_cast<const IMAGE_THUNK_DATA*>(base + library->OriginalFirstThunk);
+            auto* addresses = reinterpret_cast<IMAGE_THUNK_DATA*>(base + library->FirstThunk);
+            for (; names->u1.AddressOfData; ++names, ++addresses) {
+                if (IMAGE_SNAP_BY_ORDINAL(names->u1.Ordinal)) {
+                    continue;
+                }
+                const auto* import = reinterpret_cast<const IMAGE_IMPORT_BY_NAME*>(base + names->u1.AddressOfData);
+                if (strcmp(import->Name, function) != 0) {
+                    continue;
+                }
+                DWORD protection = 0;
+                if (!VirtualProtect(addresses, sizeof(*addresses), PAGE_READWRITE, &protection)) {
+                    return false;
+                }
+                *original = reinterpret_cast<void*>(addresses->u1.Function);
+                InterlockedExchangePointer(reinterpret_cast<void**>(&addresses->u1.Function), replacement);
+                VirtualProtect(addresses, sizeof(*addresses), protection, &protection);
+                return true;
+            }
+        }
+        return false;
+    }
+} // namespace
+
+bool installScrubbingFree()
+{
+    static const bool installed = [] {
+        auto* qt = GetModuleHandleW(L"Qt6Core.dll");
+        if (!qt) {
+            qt = GetModuleHandleW(L"Qt6Cored.dll");
+        }
+        return qt
+               && replaceImport(
+                   qt, "free", reinterpret_cast<void*>(&scrubbingFree), reinterpret_cast<void**>(&s_free))
+               && replaceImport(qt,
+                                "realloc",
+                                reinterpret_cast<void*>(&scrubbingRealloc),
+                                reinterpret_cast<void**>(&s_realloc));
+    }();
+    return installed;
+}
+#else
+bool installScrubbingFree()
+{
+#ifdef KPXL_NO_SCRUBBING_FREE
+    return false;
+#else
+    return true; // free() and realloc() are already replaced
+#endif
 }
 #endif

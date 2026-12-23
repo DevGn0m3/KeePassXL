@@ -25,6 +25,7 @@
 #include <QObject>
 #include <QPointer>
 
+class PeerGuard; // KPXL-HOOK
 class QLocalServer;
 class QLocalSocket;
 class QString;
@@ -52,6 +53,7 @@ private slots:
     void proxyDisconnected();
 
 private:
+    void acceptProxy(QLocalSocket* socket); // KPXL-HOOK
     void sendClientData(QLocalSocket* socket, const QString& data);
     QList<QJsonObject> parseSocketData(const QByteArray& socketData,
                                        const int socketDesc,
@@ -64,6 +66,7 @@ private:
                                        const qsizetype maxLength = BrowserShared::SOCKET_BUFFER_SIZE);
 
 private:
+    PeerGuard* m_peerGuard; // KPXL-HOOK
     QPointer<QLocalServer> m_localServer;
     QList<QLocalSocket*> m_socketList;
     QMap<int, QByteArray> m_messageBuffer;

@@ -21,6 +21,7 @@
 #include "BrowserSettings.h"
 #include "config-keepassx.h"
 #include "gui/styles/StateColorPalette.h"
+#include "xl/PeerGuard.h" // KPXL-HOOK
 
 #include <QFileDialog>
 
@@ -29,6 +30,7 @@ BrowserSettingsWidget::BrowserSettingsWidget(QWidget* parent)
     , m_ui(new Ui::BrowserSettingsWidget())
 {
     m_ui->setupUi(this);
+    PeerGuard::addSettings(this); // KPXL-HOOK
 
     // clang-format off
     m_ui->extensionLabel->setOpenExternalLinks(true);

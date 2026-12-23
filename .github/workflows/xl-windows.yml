@@ -1,0 +1,95 @@
+name: Windows
+
+# Builds and tests KeePassXL on Windows. The run's artifact is a ZIP that works without installing.
+on:
+  push:
+    branches: [master, xl-windows]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xl-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    if: github.repository == 'DevGn0m3/KeePassXL'
+    runs-on: windows-2022
+    timeout-minutes: 90
+    env:
+      QT_VERSION: 6.8.3
+      VCPKG_BINARY_SOURCES: clear;files,${{ github.workspace }}\vcpkg-cache,readwrite
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: |
+            vcpkg-cache
+            C:\Qt
+          key: windows-${{ env.QT_VERSION }}-${{ hashFiles('vcpkg.json') }}
+
+      - name: Install Qt
+        shell: bash
+        run: |
+          mkdir -p vcpkg-cache
+          if [ ! -d "/c/Qt/$QT_VERSION/msvc2022_64" ]; then
+            pip install aqtinstall==3.3.0
+            python -m aqt install-qt windows desktop "$QT_VERSION" win64_msvc2022_64 -O 'C:\Qt' -m qtimageformats
+          fi
+          echo "C:\\Qt\\$QT_VERSION\\msvc2022_64\\bin" >> "$GITHUB_PATH"
+          git -C "$VCPKG_INSTALLATION_ROOT" pull -q || true
+
+      - name: Build
+        shell: cmd
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release ^
+            -DCMAKE_TOOLCHAIN_FILE=%VCPKG_INSTALLATION_ROOT%/scripts/buildsystems/vcpkg.cmake ^
+            -DVCPKG_TARGET_TRIPLET=x64-windows -DX_VCPKG_APPLOCAL_DEPS_INSTALL=ON ^
+            -DCMAKE_PREFIX_PATH=C:/Qt/%QT_VERSION%/msvc2022_64 ^
+            -DWITH_TESTS=ON -DKPXC_FEATURE_DOCS=OFF || exit /b 1
+          cmake --build build || exit /b 1
+
+      # Saved even if the tests fail later: rebuilding the dependencies takes a while
+      - uses: actions/cache/save@v4
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            vcpkg-cache
+            C:\Qt
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      - name: Test
+        shell: cmd
+        run: ctest --test-dir build --output-on-failure --timeout 300
+
+      - name: Package
+        shell: cmd
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          cmake --install build --prefix dist || exit /b 1
+          copy "%VCToolsRedistDir%x64\Microsoft.VC143.CRT\*.dll" dist || exit /b 1
+          dir dist
+          dist\keepassxc-cli.exe template "[Word:quechua] [Word:latin]" || exit /b 1
+
+      - name: Check that the packaged app starts
+        shell: pwsh
+        run: |
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          $app = Start-Process dist\KeePassXC.exe -PassThru
+          Start-Sleep 8
+          if ($app.HasExited) { throw "Exited with code $($app.ExitCode)" }
+          $app | Stop-Process
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KeePassXL-windows-x64
+          path: dist
+          retention-days: 90
