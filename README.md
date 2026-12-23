@@ -28,11 +28,20 @@ By creating an unpredictable "Blind Entropy" sentence structure, KeePassXL effec
 
 ## ⚡ The Evolution: Intelligent Passphrases
 
-Under the **Passphrase -> Advanced** tab, KeePassXL expands your security matrix without changing the core database security schema:
+In the password generator's **Template** tab (or `keepassxc-cli template`), you write the structure and KeePassXL fills it with random choices from the operating system's generator:
 
-* **Blind Cross-Language Entropy:** Breaks single-language standard dictionaries. Attackers cannot predict linguistic syntax switches or multi-dictionary interleaving.
-* **Semantic Mnemonic Blueprints:** Define your own structural rules using placeholders (`[Word:ES]`, `[Word:EN]`, `[Pattern:ddd]`) to anchor complex phrases to your natural associative memory.
-* **Prototyped for the Real World:** We target current, AI-accelerated automated cracking systems by making the passphrase grammatical structure itself an unguessable secret variable known only to the user.
+`[Word:ES:title] [Word:EN] [Word:ES]-[Pattern:dds]`
+
+| Element | Produces |
+|---|---|
+| `[Word:ES]` | A random word from a list: `ES`, `EN`, `DE`, `FR`, `IT`, `PT-BR`, `CA`, `EN-ADJECTIVES`, `EN-NOUNS`, or any list you add |
+| `[Word:ES:title]` | The same with its case changed: `title`, `upper` or `lower` |
+| `[Pattern:dluas]` | One character per letter: digit, lowercase, uppercase, alphanumeric, symbol |
+| `[Any:-_.]` | One of those characters |
+
+* **Your own lists:** add them from the **Passphrase** tab. `my-verbs.txt` becomes `[Word:my-verbs]`.
+* **Honest entropy audit:** only random choices count. The template itself is assumed to be known to the attacker, and words that could run together are discounted.
+* **Quantum reference:** the audit also shows the ideal Grover attack, which halves the bits.
 
 ---
 
@@ -51,7 +60,7 @@ KeePassXL inherits all the rock-solid, production-grade features of the KeePassX
 
 ### Advanced Capabilities
 * **System Integrations:** SSH Agent integration and FreeDesktop.org Secret Service capabilities (to seamlessly replace Gnome Keyring, etc.).
-* **Command Line Utility:** Full access to your vault via `keepassxl-cli`.
+* **Command Line Utility:** Full access to your vault via `keepassxc-cli`.
 * **Deep Diagnostic Reports:** Database password health tracking, HIBP (Have I Been Pwned) integration, and password auditing statistics.
 * **Cipher Choices:** AES-256, Twofish, and ChaCha20 encryption standards.
 
@@ -67,6 +76,16 @@ Our core cryptographic upgrade is currently actively developed on Windows enviro
 * To learn how to build the application from source code, please review the [Build and Install](./INSTALL.md) guide.
 
 Please check our [Issue Tracker](https://github.com) and filter by the **"Help Wanted"** label to see how you can help advance real-world password security.
+
+---
+
+### Updating from KeePassXC
+KeePassXL shares git history with KeePassXC, so updates are ordinary merges:
+
+* Every Monday a GitHub Action merges the latest stable KeePassXC, builds it, runs the tests and opens a pull request. Merge it with **Create a merge commit**, never squash or rebase.
+* To do it by hand: `utils/xl-sync.sh`.
+
+KeePassXL's own code lives in `src/xl/` and `tests/xl/`, which don't exist upstream. The few lines that connect it to upstream files are marked `KPXL-HOOK`, and both the script and the tests fail if an update drops one.
 
 ---
 

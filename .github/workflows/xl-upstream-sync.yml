@@ -1,0 +1,94 @@
+name: KeePassXL
+
+# push / pull request: build and test.
+# weekly / manual: merge the latest stable KeePassXC, build, test and open a pull request.
+on:
+  push:
+    branches: [master]
+  pull_request:
+  schedule:
+    - cron: '23 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: xl-${{ github.event_name }}-${{ github.ref }}
+
+jobs:
+  build:
+    if: github.repository == 'DevGn0m3/KeePassXL'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      SYNC: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Merge KeePassXC
+        id: merge
+        if: env.SYNC == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          before=$(git rev-parse HEAD)
+          utils/xl-sync.sh 2>&1 | tee sync.log
+          [ "$(git rev-parse HEAD)" = "$before" ] || echo "changed=true" >> "$GITHUB_OUTPUT"
+        shell: bash
+
+      - name: Check hooks
+        run: utils/xl-sync.sh --check
+
+      - name: Install dependencies
+        if: env.SYNC != 'true' || steps.merge.outputs.changed == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build qt6-base-dev qt6-base-private-dev qt6-tools-dev qt6-tools-dev-tools \
+            qt6-l10n-tools qt6-svg-dev libbotan-2-dev libminizip-dev libpcsclite-dev libusb-1.0-0-dev \
+            libqrencode-dev libreadline-dev zlib1g-dev libxi-dev libxtst-dev libxkbcommon-dev libkeyutils-dev \
+            libgl-dev xvfb xclip dbus
+
+      - name: Build
+        if: env.SYNC != 'true' || steps.merge.outputs.changed == 'true'
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DWITH_TESTS=ON -DKPXC_FEATURE_DOCS=OFF
+          cmake --build build
+
+      - name: Test
+        if: env.SYNC != 'true' || steps.merge.outputs.changed == 'true'
+        run: xvfb-run -a dbus-run-session -- ctest --test-dir build --output-on-failure
+
+      - name: Open pull request
+        if: steps.merge.outputs.changed == 'true'
+        env:
+          # GitHub doesn't let the default token push changes to workflow files. If upstream
+          # changes one, add a token with "contents", "pull requests" and "workflows" access.
+          GH_TOKEN: ${{ secrets.XL_SYNC_TOKEN || github.token }}
+        run: |
+          title=$(git log -1 --format=%s)
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/upstream-sync
+          if [ -z "$(gh pr list --head upstream-sync --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base master --head upstream-sync --title "$title" \
+              --body "KeePassXC update. It builds and passes the tests with KeePassXL's changes. Use **Create a merge commit**: squashing or rebasing loses the shared history that future updates need."
+          else
+            gh pr edit upstream-sync --title "$title"
+          fi
+
+      - name: Report a failed sync
+        if: failure() && env.SYNC == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title='KeePassXC update needs attention'
+          body="The automatic update failed: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+
+          master was not changed. To do it by hand, run utils/xl-sync.sh in a clone of the repository."
+          if [ -z "$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[].number')" ]; then
+            gh issue create --title "$title" --body "$body"
+          fi
