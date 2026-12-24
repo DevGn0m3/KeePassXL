@@ -86,6 +86,7 @@ private:
     QJsonObject handleGlobalAutoType(const QJsonObject& json, const QString& action);
     QJsonObject handlePasskeysGet(const QJsonObject& json, const QString& action);
     QJsonObject handlePasskeysRegister(const QJsonObject& json, const QString& action);
+    QJsonObject handleSavedLogin(const QJsonObject& json, const QString& action); // KPXL-HOOK
 
     QJsonObject buildResponse(const QString& action, const QString& nonce, const Parameters& params = {});
     QJsonObject getErrorReply(const QString& action, const int errorCode) const;

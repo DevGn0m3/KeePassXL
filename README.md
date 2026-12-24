@@ -60,6 +60,17 @@ A program that copies the extension's keys from your browser profile could ask K
 * To turn it off or forget allowed programs: **Settings → Browser Integration → Advanced**.
 * **Limits:** it can't detect code injected into the browser itself. On macOS it isn't available yet.
 
+### Duplicates
+**Reports → Duplicates** finds repeated logins, such as those left by importing from Firefox, Chrome and Android:
+
+* **Identical:** same site, user and password, and nothing contradicts. They can be merged all at once.
+* **Same login, with differences:** other subdomain, app, notes, title... It shows what merging would do.
+* **Conflicts:** same site and user, but another password, TOTP or passkey. You choose which one to keep.
+
+Merging adds to one entry what only the others have, and moves the others to the recycle bin. A copy of the database is made before the first merge. Folders shared with KeeShare are left out.
+
+KeePassXL-Browser uses the same rules, so it only offers to save logins that aren't stored yet.
+
 ### Post-quantum browser channel
 KeePassXL-Browser, KeePassXL's own extension, agrees on its session key with X25519 **and** ML-KEM-1024, so both would have to be broken. It refuses to connect without the post-quantum part. The official KeePassXC-Browser extension also works, with its usual encryption.
 

@@ -112,7 +112,123 @@ replace(join(target, 'background/keepass.js'), [
     };
 `,
     ],
+    // Asks the app whether a login is already stored
+    [
+        'keepass.retrieveCredentials = async function(tab, args = []) {\n',
+        `keepass.savedLogin = async function(action, tab, args = []) {
+    try {
+        const [ username, password, url ] = args;
+        if (!await keepass.testAssociation(tab)) {
+            return { status: 'none' };
+        }
+
+        const [ dbid ] = keepass.getCryptoKey();
+        const nonce = keepassClient.getNonce();
+        const response = await keepassClient.sendMessage(action, tab, {
+            action: action,
+            id: dbid,
+            url: url,
+            login: username ?? '',
+            password: password,
+            keys: keepass.getCryptoKeys()
+        }, nonce);
+        return { status: response?.status ?? 'none', site: response?.site };
+    } catch (err) {
+        logError(\`savedLogin failed: \${err}\`);
+        return { status: 'none' };
+    }
+};
+
+keepass.checkLogin = async function(tab, args = []) {
+    return await keepass.savedLogin('kpxl-check-login', tab, args);
+};
+
+keepass.addSite = async function(tab, args = []) {
+    return await keepass.savedLogin('kpxl-add-site', tab, args);
+};
+
+keepass.retrieveCredentials = async function(tab, args = []) {
+`,
+    ],
 ]);
+
+replace(join(target, 'background/event.js'), [
+    ["    'add_credentials': ", "    'kpxl_check_login': keepass.checkLogin,\n    'kpxl_add_site': keepass.addSite,\n    'add_credentials': "],
+]);
+
+// Only offers to save what isn't stored yet
+replace(join(target, 'content/keepassxc-browser.js'), [
+    [
+        `    let usernameExists = false;
+    for (const c of credentials) {
+        if (c.login === usernameValue && c.password === passwordValue) {
+            return false;
+        }
+
+        if (c.login === usernameValue) {
+            usernameExists = true;
+            break;
+        }
+    }
+`,
+        `    // All the entries are checked, not only the first one of the user. Without a
+    // username, as when it was typed in a previous page, the password is enough.
+    const normalized = (login) => (login ?? '').trim().toLowerCase();
+    const isSameUser = (c) => normalized(c.login) === normalized(usernameValue);
+    if (credentials.some(c => c.password === passwordValue && (!normalized(usernameValue) || isSameUser(c)))) {
+        return false;
+    }
+    const usernameExists = credentials.some(isSameUser);
+
+    // The app also knows the entries that weren't sent here, such as those of other addresses of the site
+    const saved = await sendMessage('kpxl_check_login', [
+        usernameValue, passwordValue, urlValue || document.location.href
+    ]);
+    if (saved?.status === 'saved') {
+        return false;
+    }
+`,
+    ],
+    [
+        '        usernameExists: usernameExists,\n',
+        "        usernameExists: usernameExists,\n        elsewhere: saved?.status === 'elsewhere' ? saved.site : undefined,\n",
+    ],
+]);
+replace(join(target, 'content/banner.js'), [
+    ["tr('rememberInfoText')", "credentials.elsewhere ? tr('kpxlSavedElsewhere', credentials.elsewhere) : tr('rememberInfoText')"],
+    ["tr('popupButtonNew')", "tr(credentials.elsewhere ? 'kpxlAddSite' : 'popupButtonNew')"],
+    ['    if (credentials.list.length === 0) {', '    if (credentials.list.length === 0 || credentials.elsewhere) {'],
+    [
+        `    newButton.addEventListener('click', function(e) {
+        if (!e.isTrusted) {
+            return;
+        }
+`,
+        `    newButton.addEventListener('click', async function(e) {
+        if (!e.isTrusted) {
+            return;
+        }
+        if (credentials.elsewhere) {
+            const added = await sendMessage('kpxl_add_site', [
+                credentials.username, credentials.password, credentials.url
+            ]);
+            kpxcBanner.verifyResult(added?.status === 'saved' ? CreationError.UPDATED : CreationError.GENERAL);
+            return;
+        }
+`,
+    ],
+]);
+const texts = {
+    en: ['Already saved for $1. Use it here too?', 'Add this site'],
+    es: ['Ya está guardado para $1. ¿Usarlo también acá?', 'Agregar este sitio'],
+};
+for (const [locale, [savedElsewhere, addSite]] of Object.entries(texts)) {
+    const file = join(target, '_locales', locale, 'messages.json');
+    const messages = JSON.parse(readFileSync(file, 'utf8'));
+    messages.kpxlSavedElsewhere = { message: savedElsewhere, description: 'The login exists for another address.' };
+    messages.kpxlAddSite = { message: addSite, description: 'Button that adds the address to the entry.' };
+    writeFileSync(file, JSON.stringify(messages, null, 4));
+}
 
 // Name and icons
 replace(join(target, 'common/global.js'), [["const EXTENSION_NAME = 'KeePassXC-Browser'", "const EXTENSION_NAME = 'KeePassXL-Browser'"]]);

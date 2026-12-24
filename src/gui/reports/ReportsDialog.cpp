@@ -31,6 +31,7 @@
 #include "ReportsWidgetHibp.h"
 
 #include "core/Global.h"
+#include "xl/DuplicatesPage.h" // KPXL-HOOK
 #include "core/Group.h"
 
 class ReportsDialog::ExtraPage
@@ -72,6 +73,7 @@ ReportsDialog::ReportsDialog(QWidget* parent)
     connect(m_ui->buttonBox, SIGNAL(rejected()), SLOT(reject()));
     addPage(m_statPage);
     addPage(m_healthPage);
+    DuplicatesPage::addTo(this); // KPXL-HOOK
 #ifdef KPXC_FEATURE_BROWSER
     addPage(m_passkeysPage);
     addPage(m_browserStatPage);

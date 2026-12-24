@@ -2,6 +2,26 @@
 
 The first section whose title is the version in `utils/xl-version` becomes the text of the release.
 
+## 1.0.0-beta2
+
+Based on KeePassXC 2.8.0. **It is a beta: keep a backup of your database.**
+
+**New**
+- **Duplicates report** (Reports → Duplicates). It finds the entries that importing from several browsers leaves repeated, and tells apart exact copies, the same login with other data, and the same user with another password. Exact copies are merged with one click. Nothing is lost: what only the others have is added to the one that is kept, the rest go to the recycle bin, and a copy of the file is made first. It is also offered after an import.
+- **KeePassXL-Browser 1.1.0** no longer offers to save what is already stored. It checks all your entries, ignores the case of the username, and understands logins in two steps. If the login is stored for another address of the same site, it offers to add this one.
+- KeePassXL's own texts are now in Spanish too.
+
+**Which file**
+- `windows-x64-setup.exe`: installer for Windows 10 and 11
+- `windows-x64-portable.zip`: Windows, without installing
+- `linux-x86_64.AppImage`: Linux with glibc 2.39 or later (Kali, Ubuntu 24.04, Fedora 40)
+- `KeePassXL-Browser`: the extension, for Chromium and for Firefox. Update it together with the app.
+
+**Known limits**
+- The files have no commercial signature, so Windows may show a warning.
+- In Firefox the extension can only be loaded temporarily until Mozilla signs it.
+- There is no macOS version.
+
 ## 1.0.0-beta1
 
 First version of KeePassXL, based on KeePassXC 2.8.0. **It is a beta: keep a backup of your database.** It uses the same KDBX format, so you can go back to KeePassXC at any time.

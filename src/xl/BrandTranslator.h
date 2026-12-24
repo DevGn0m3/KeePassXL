@@ -39,6 +39,9 @@ public:
     bool isEmpty() const override;
 
     static QString rebrand(QString text);
+
+    /// KeePassXL's own texts, from share/xl/keepassxl_*.ts
+    static void installOwnTexts(const QStringList& languages, const QString& path);
 };
 
 #endif // KEEPASSXL_BRANDTRANSLATOR_H

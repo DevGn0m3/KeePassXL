@@ -113,6 +113,8 @@ QJsonObject BrowserAction::handleAction(QLocalSocket* socket, const QJsonObject&
         return handlePasskeysGet(json, action);
     } else if (action.compare(BROWSER_REQUEST_PASSKEYS_REGISTER) == 0) {
         return handlePasskeysRegister(json, action);
+    } else if (action == QLatin1String("kpxl-check-login") || action == QLatin1String("kpxl-add-site")) { // KPXL-HOOK
+        return handleSavedLogin(json, action);
     }
 
     // Action was not recognized

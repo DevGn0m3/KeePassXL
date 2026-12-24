@@ -17,6 +17,8 @@
 
 #include "BrandTranslator.h"
 
+#include <QCoreApplication>
+#include <QLocale>
 #include <QRegularExpression>
 
 #include <cstring>
@@ -41,4 +43,20 @@ QString BrandTranslator::translate(const char* context, const char* source, cons
 bool BrandTranslator::isEmpty() const
 {
     return false;
+}
+
+void BrandTranslator::installOwnTexts(const QStringList& languages, const QString& path)
+{
+    for (const auto& language : languages) {
+        const QLocale locale(language);
+        if (locale.language() == QLocale::English) {
+            return; // the texts in the source
+        }
+        auto* translator = new QTranslator(qApp);
+        if (translator->load(locale, "keepassxl_", "", path)) {
+            QCoreApplication::installTranslator(translator);
+            return;
+        }
+        delete translator;
+    }
 }

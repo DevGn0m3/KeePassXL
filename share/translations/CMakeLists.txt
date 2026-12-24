@@ -18,6 +18,7 @@ file(GLOB TRANSLATION_FILES *.ts)
 get_filename_component(TRANSLATION_EN_ABS keepassxc_en.ts ABSOLUTE)
 list(REMOVE_ITEM TRANSLATION_FILES keepassxc_en.ts)
 list(REMOVE_ITEM TRANSLATION_FILES ${TRANSLATION_EN_ABS})
+list(APPEND TRANSLATION_FILES ${PROJECT_SOURCE_DIR}/share/xl/keepassxl_es.ts) # KPXL-HOOK
 message(STATUS "Including translations...\n")
 
 qt6_add_translation(QM_FILES ${TRANSLATION_FILES})

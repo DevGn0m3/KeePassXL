@@ -9,6 +9,8 @@ list(APPEND core_SOURCES
         xl/TemplateGenerator.cpp
         xl/WordListImporter.cpp)
 list(APPEND gui_SOURCES
+        xl/DuplicateFinder.cpp
+        xl/DuplicatesPage.cpp
         xl/ImportWordListDialog.cpp
         xl/ModernStyle.cpp
         xl/xl.qrc

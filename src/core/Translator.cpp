@@ -49,6 +49,7 @@ void Translator::installTranslators(const QString& uiLanguage)
 
     const auto path = resources()->dataPath("translations");
     installQtTranslator(languages, path);
+    BrandTranslator::installOwnTexts(languages, path); // KPXL-HOOK
     if (!installTranslator(languages, path)) {
         // couldn't load configured language or fallback
         qWarning("Couldn't load translations.");

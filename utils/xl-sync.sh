@@ -34,8 +34,10 @@ REMOVED=(.tx/config CODE-OF-CONDUCT.md SECURITY.md codecov.yaml sonar-project.pr
 # file:expected number of KPXL-HOOK marks
 HOOKS=(
     CMakeLists.txt:6
+    share/translations/CMakeLists.txt:1
     src/CMakeLists.txt:3
-    src/browser/BrowserAction.cpp:2
+    src/browser/BrowserAction.cpp:3
+    src/browser/BrowserAction.h:1
     src/browser/BrowserHost.cpp:5
     src/browser/BrowserHost.h:3
     src/browser/BrowserMessageBuilder.cpp:3
@@ -52,19 +54,21 @@ HOOKS=(
     src/core/Database.cpp:7
     src/core/EntryAttributes.h:2
     src/core/Tools.cpp:2
-    src/core/Translator.cpp:2
+    src/core/Translator.cpp:3
     src/format/Kdbx3Reader.cpp:2
     src/format/Kdbx3Writer.cpp:2
     src/format/Kdbx4Reader.cpp:3
     src/format/Kdbx4Writer.cpp:3
     src/gui/AboutDialog.cpp:4
     src/gui/Application.cpp:4
+    src/gui/DatabaseTabWidget.cpp:3
     src/gui/MainWindow.cpp:2
     src/gui/PasswordGeneratorWidget.cpp:6
     src/gui/PasswordGeneratorWidget.h:2
     src/gui/UpdateCheckDialog.cpp:1
     src/gui/WelcomeWidget.cpp:1
     src/gui/osutils/nixutils/NixUtils.cpp:1
+    src/gui/reports/ReportsDialog.cpp:2
     src/gui/styles/base/BaseStyle.cpp:13
     src/keys/CompositeKey.cpp:4
     src/keys/FileKey.cpp:6

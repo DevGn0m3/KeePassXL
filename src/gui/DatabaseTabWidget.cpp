@@ -32,6 +32,7 @@
 #include "gui/FileDialog.h"
 #include "gui/MessageBox.h"
 #include "gui/export/ExportDialog.h"
+#include "xl/DuplicatesPage.h" // KPXL-HOOK
 #ifdef Q_OS_MACOS
 #include "gui/osutils/macutils/MacUtils.h"
 #endif
@@ -285,6 +286,7 @@ void DatabaseTabWidget::importFile()
                         auto importGroup = db->setRootGroup(new Group());
                         importGroup->setParent(group);
                         setCurrentIndex(i);
+                        DuplicatesWidget::offerAfterImport(dbWidget); // KPXL-HOOK
                         return;
                     }
                 }
@@ -311,6 +313,7 @@ void DatabaseTabWidget::importFile()
                 auto dbWidget = new DatabaseWidget(newDb, this);
                 addDatabaseTab(dbWidget);
                 newDb->markAsModified();
+                DuplicatesWidget::offerAfterImport(dbWidget); // KPXL-HOOK
                 return;
             }
         }

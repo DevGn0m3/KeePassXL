@@ -38,7 +38,8 @@ if(KPXC_FEATURE_BROWSER)
             ../xl/HybridChannel.cpp # KPXL-HOOK
             ../xl/NativeMessageHosts.cpp
             ../xl/PeerGuard.cpp
-            ../xl/PeerIdentity.cpp)
+            ../xl/PeerIdentity.cpp
+            ../xl/SavedLogin.cpp)
 
     add_library(browser STATIC ${browser_SOURCES})
     target_link_libraries(browser Qt6::Core Qt6::Concurrent Qt6::Widgets Qt6::Network ${BOTAN_LIBRARIES})
