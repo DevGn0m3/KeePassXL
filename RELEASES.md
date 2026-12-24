@@ -2,6 +2,28 @@
 
 The first section whose title is the version in `utils/xl-version` becomes the text of the release.
 
+## 1.0.0-beta5
+
+Based on KeePassXC 2.8.0. **It is a beta: keep a backup of your database.**
+
+**New**
+- **Help → About** explains the post-quantum cryptography, and says whether that build has it. It also has the right name, website and maintainers.
+- The README has a section about [post-quantum cryptography](https://github.com/DevGn0m3/KeePassXL#-post-quantum-cryptography): what is protected, how, and what isn't.
+- [README en español](https://github.com/DevGn0m3/KeePassXL/blob/master/README.es.md).
+
+The extension is the same as in beta4.
+
+**Which file**
+- `windows-x64-setup.exe`: installer for Windows 10 and 11
+- `windows-x64-portable.zip`: Windows, without installing
+- `linux-x86_64.AppImage`: Linux with glibc 2.39 or later (Kali, Ubuntu 24.04, Fedora 40)
+- `KeePassXL-Browser`: the extension, for Chromium and for Firefox. Update it together with the app.
+
+**Known limits**
+- The files have no commercial signature, so Windows may show a warning.
+- In Firefox, if there is no `xpi` file here, the extension can only be loaded temporarily.
+- There is no macOS version.
+
 ## 1.0.0-beta4
 
 Based on KeePassXC 2.8.0. **It is a beta: keep a backup of your database.** This version is about security.

@@ -21,9 +21,11 @@
 #include "core/Entry.h"
 #include "core/Translator.h"
 #include "crypto/Crypto.h"
+#include "gui/AboutDialog.h"
 #include "gui/Application.h"
 #include "gui/MainWindow.h"
 #include "xl/BrandTranslator.h"
+#include "xl/HybridChannel.h"
 #include "xl/ImportSettings.h"
 #include "xl/MaskedAttributes.h"
 
@@ -31,6 +33,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLabel>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
@@ -95,6 +98,21 @@ private slots:
             QVERIFY2(!text.contains("KeePassXC"), qPrintable(text));
         }
         QCOMPARE(QCoreApplication::translate("Nothing", "Not translated"), QString("Not translated"));
+    }
+
+    // The About dialog says which post-quantum protection this build really has
+    void testAbout()
+    {
+        AboutDialog dialog; // in any language: the tests before leave their translations installed
+        const auto* label = dialog.findChild<QLabel*>("postQuantumLabel");
+        QVERIFY(label);
+        QCOMPARE(label->text().contains("ML-KEM-1024"), HybridChannel::isAvailable());
+        QCOMPARE(label->text().contains(QObject::tr("Browser channel: not available in this build.")),
+                 !HybridChannel::isAvailable());
+        const auto* name = dialog.findChild<QLabel*>("nameLabel");
+        QVERIFY(name && name->text().contains("KeePassXL " KEEPASSXL_VERSION));
+        const auto* website = dialog.findChild<QLabel*>("label_2");
+        QVERIFY(website && website->text().contains("github.com/DevGn0m3/KeePassXL"));
     }
 
     void testImportSettings()

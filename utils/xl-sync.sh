@@ -63,7 +63,7 @@ HOOKS=(
     src/format/Kdbx3Writer.cpp:2
     src/format/Kdbx4Reader.cpp:3
     src/format/Kdbx4Writer.cpp:3
-    src/gui/AboutDialog.cpp:4
+    src/gui/AboutDialog.cpp:6
     src/gui/Application.cpp:6
     src/gui/CategoryListWidget.cpp:1
     src/gui/DatabaseTabWidget.cpp:3

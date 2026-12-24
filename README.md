@@ -12,7 +12,9 @@
   ![Static Badge](https://img.shields.io/badge/Status-Active_Fork-orange)
   ![Static Badge](https://img.shields.io/github/issues/DevGn0m3/KeePassXL/Help%20Wanted)
   ![Help Wanted](https://img.shields.io/badge/help%20wanted-contribute-blue)
+  ![Post-quantum](https://img.shields.io/badge/Post--quantum-ML--KEM--1024-purple)
 
+  **English** · [Español](README.es.md)
 
 </div>
 
@@ -23,6 +25,25 @@
 Traditional single-language Diceware methods generate chaotic, disconnected strings of text that humans struggle to visualize. This psychological friction often drives users to lower their word count or write master keys down. **KeePassXL introduces an Advanced Multi-Language Grammatical Passphrase Generator**, allowing advanced power-users to build custom linguistic templates that weave dynamic vocabulary from separate uncorrelated databases (e.g., English, Spanish, German, Quechua, Nahuatl) alongside custom connector strings, *CamelCase* enforcement, and localized trailing safety patterns. 
 
 By creating an unpredictable "Blind Entropy" sentence structure, KeePassXL effectively breaks modern threat models—including massive neural-network password crackers (such as PassGAN) and AI-driven token probability optimizations—while keeping your master key profoundly memorable.
+
+---
+
+## 🔐 Post-quantum cryptography
+
+A large enough quantum computer would break the public-key cryptography used today, such as X25519 and RSA. Whoever records the traffic now could read it then. This is what KeePassXL does about it, part by part:
+
+| Part | Protection | Against a quantum computer |
+|---|---|---|
+| Channel between KeePassXL and KeePassXL-Browser | X25519 **and** ML-KEM-1024 ([FIPS 203](https://csrc.nist.gov/pubs/fips/203/final)), combined with HKDF-SHA-256 | Both would have to be broken. Without the post-quantum part, the extension refuses to connect |
+| Database file (`.kdbx`) | AES-256, Twofish or ChaCha20, with 256-bit keys | It uses no public-key cryptography. The best known attack, Grover's, leaves 128 bits |
+| Master password | Argon2 or AES-KDF, as in KeePassXC | It depends on how strong it is. The [template generator](#-the-evolution-intelligent-passphrases) shows the bits left after an ideal quantum attack |
+
+**What it doesn't cover:**
+* The official KeePassXC-Browser extension, which keeps its usual encryption (X25519).
+* Passkeys, SSH keys and the connections to websites: each site or server chooses their algorithms.
+* Someone who can already read the memory of your computer. That has nothing to do with quantum computers: see [Keys in memory](#keys-in-memory).
+
+ML-KEM comes from the [Botan](https://botan.randombit.net) library in the program, and from [noble-post-quantum](https://github.com/paulmillr/noble-post-quantum) in the extension. The way they are combined is KeePassXL's own, and hasn't had an independent audit yet. **Help → About** says whether your build includes it: Botan 3.6 or later is needed, and the files in Releases have it.
 
 ---
 
@@ -83,8 +104,8 @@ It connects to the home page of each site without cookies, and asks the date of 
 ### Appearance
 **View → Appearance** has six designs, dark and light, and lets you choose the typefaces and icons. Fonts and icons that you add stay in your settings folder. Collections like Font Awesome Pro can be used, but not redistributed, so they aren't part of KeePassXL.
 
-### Post-quantum browser channel
-KeePassXL-Browser, KeePassXL's own extension, agrees on its session key with X25519 **and** ML-KEM-1024, so both would have to be broken. It refuses to connect without the post-quantum part. The official KeePassXC-Browser extension also works, with its usual encryption.
+### Browser extension
+KeePassXL-Browser is KeePassXL's own extension, with the [post-quantum channel](#-post-quantum-cryptography). The official KeePassXC-Browser also works, with its usual encryption.
 
 * **Chrome, Edge, Brave and Vivaldi:** download the *chromium* ZIP from [Releases](https://github.com/DevGn0m3/KeePassXL/releases), unzip it, open `chrome://extensions`, turn on **Developer mode** and choose **Load unpacked**.
 * **Firefox:** open the *firefox.xpi* file from Releases. If there isn't one, Mozilla hasn't signed that version, and the ZIP can only be loaded temporarily, from `about:debugging`.
@@ -108,6 +129,7 @@ KeePassXL inherits all the rock-solid, production-grade features of the KeePassX
 * **Format Stability:** Create, open, and save standard databases in the KDBX format (Fully compatible with KeePass, KeePassXC, Strongbox, and KeePassDX).
 * **Advanced Password & Passphrase Generator** with multi-dictionary and hybrid semantic syntax support.
 * **Masked Keys in Memory:** The database key is never stored in clear while the database is open. See [Keys in memory](#keys-in-memory).
+* **Post-Quantum Browser Channel:** X25519 and ML-KEM-1024 together. See [Post-quantum cryptography](#-post-quantum-cryptography).
 * **Local First:** Operates entirely offline—giving you total control over where to store your encrypted vault, from local drives to secure self-hosted clouds.
 * **Browser Integration:** Native handshake with Google Chrome, Mozilla Firefox, Microsoft Edge, Chromium, Vivaldi, Brave, and Tor-Browser (including Passkeys support).
 * **Hardware Token Security:** Integrated YubiKey and OnlyKey challenge-response authentication mechanisms.
@@ -130,7 +152,7 @@ Our core cryptographic upgrade is currently actively developed on Windows enviro
 * **If you are a C++ / Qt developer (especially on Linux or macOS):** We are actively looking for contributors to help optimize our dynamic string parser pull-requests and maintain deployment packages (.deb, Flatpak, .dmg).
 * To learn how to build the application from source code, please review the [Build and Install](./INSTALL.md) guide.
 
-Please check our [Issue Tracker](https://github.com) and filter by the **"Help Wanted"** label to see how you can help advance real-world password security.
+Please check our [Issue Tracker](https://github.com/DevGn0m3/KeePassXL/issues) and filter by the **"Help Wanted"** label to see how you can help advance real-world password security.
 
 ---
 

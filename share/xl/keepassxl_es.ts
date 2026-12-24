@@ -510,6 +510,26 @@ También se puede hacer después desde los informes.</translation>
         <translation>Basado en %1 %2</translation>
     </message>
     <message>
+        <source>Browser channel: not available in this build.</source>
+        <translation>Canal con el navegador: no disponible en esta compilación.</translation>
+    </message>
+    <message>
+        <source>Browser channel: X25519 + ML-KEM-1024 (FIPS 203), with the KeePassXL-Browser extension.</source>
+        <translation>Canal con el navegador: X25519 + ML-KEM-1024 (FIPS 203), con la extensión KeePassXL-Browser.</translation>
+    </message>
+    <message>
+        <source>Database: 256-bit symmetric encryption, which quantum computers aren't expected to break if the master password is strong.</source>
+        <translation>Base de datos: cifrado simétrico de 256 bits, que no se espera que las computadoras cuánticas puedan romper si la contraseña maestra es fuerte.</translation>
+    </message>
+    <message>
+        <source>Post-quantum cryptography</source>
+        <translation>Criptografía poscuántica</translation>
+    </message>
+    <message>
+        <source>Website:</source>
+        <translation>Sitio web:</translation>
+    </message>
+    <message>
         <source>Also saved as: %1</source>
         <translation>También guardado como: %1</translation>
     </message>

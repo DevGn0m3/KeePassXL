@@ -326,12 +326,13 @@ AboutDialog::AboutDialog(QWidget* parent)
 {
     m_ui->setupUi(this);
     applyKeePassXLLinks(this); // KPXL-HOOK
+    describeKeePassXL(m_ui->label_2, m_ui->verticalLayout_3); // KPXL-HOOK
 
     resize(minimumSize());
     setWindowFlags(Qt::Sheet);
     setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
 
-    m_ui->nameLabel->setText(m_ui->nameLabel->text().replace("${VERSION}", KEEPASSXL_VERSION)); // KPXL-HOOK
+    m_ui->nameLabel->setText(m_ui->nameLabel->text().replace("KeePassXC ${VERSION}", "KeePassXL " KEEPASSXL_VERSION)); // KPXL-HOOK
     QFont nameLabelFont = m_ui->nameLabel->font();
     nameLabelFont.setPointSize(nameLabelFont.pointSize() + 4);
     m_ui->nameLabel->setFont(nameLabelFont);
@@ -342,7 +343,7 @@ AboutDialog::AboutDialog(QWidget* parent)
     QString debugInfo = Tools::debugInfo().append("\n").append(Crypto::debugInfo());
     m_ui->debugInfo->setPlainText(debugInfo);
 
-    m_ui->maintainers->setText(aboutMaintainers);
+    m_ui->maintainers->setText(keePassXLMaintainers() + aboutMaintainers); // KPXL-HOOK
     m_ui->contributors->setText(aboutContributors);
 
     setAttribute(Qt::WA_DeleteOnClose);
