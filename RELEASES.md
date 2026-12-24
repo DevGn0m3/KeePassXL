@@ -2,6 +2,27 @@
 
 The first section whose title is the version in `utils/xl-version` becomes the text of the release.
 
+## 1.0.0-beta3
+
+Based on KeePassXC 2.8.0. **It is a beta: keep a backup of your database.**
+
+**New**
+- **Old accounts report** (Reports → Old accounts). It finds out which sites don't exist anymore, which are for sale or changed owner after you saved the login, and which need a look. Then it helps you go through them one by one. It never sends a username or a password, and does nothing until you start it.
+- **Six designs** (View → Appearance): Graphite, Ocean, Paper, Terminal, Aurora and High contrast, each one dark and light, with their own colors, shapes and typeface. The whole program changes while you choose.
+- **Typefaces:** any one installed, or a font file of yours, also for passwords. It finds Aptos if Office downloaded it. Inter, Manrope, IBM Plex Serif, JetBrains Mono and Atkinson Hyperlegible are included.
+- **Your own icons:** use any style of Font Awesome Pro, or another collection of SVG files, from a folder of your computer.
+
+**Which file**
+- `windows-x64-setup.exe`: installer for Windows 10 and 11
+- `windows-x64-portable.zip`: Windows, without installing
+- `linux-x86_64.AppImage`: Linux with glibc 2.39 or later (Kali, Ubuntu 24.04, Fedora 40)
+- `KeePassXL-Browser`: the extension, for Chromium and for Firefox. The same as in beta2.
+
+**Known limits**
+- The files have no commercial signature, so Windows may show a warning.
+- In Firefox the extension can only be loaded temporarily until Mozilla signs it.
+- There is no macOS version.
+
 ## 1.0.0-beta2
 
 Based on KeePassXC 2.8.0. **It is a beta: keep a backup of your database.**

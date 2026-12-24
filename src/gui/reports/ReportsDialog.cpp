@@ -32,6 +32,9 @@
 
 #include "core/Global.h"
 #include "xl/DuplicatesPage.h" // KPXL-HOOK
+#ifdef KPXC_FEATURE_NETWORK // KPXL-HOOK
+#include "xl/SitesPage.h"
+#endif
 #include "core/Group.h"
 
 class ReportsDialog::ExtraPage
@@ -77,6 +80,9 @@ ReportsDialog::ReportsDialog(QWidget* parent)
 #ifdef KPXC_FEATURE_BROWSER
     addPage(m_passkeysPage);
     addPage(m_browserStatPage);
+#endif
+#ifdef KPXC_FEATURE_NETWORK // KPXL-HOOK
+    SitesPage::addTo(this);
 #endif
     addPage(m_hibpPage);
 

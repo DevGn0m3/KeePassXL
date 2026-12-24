@@ -1,4 +1,4 @@
-/* Colors starting with @ are replaced in ModernStyle.cpp */
+/* The names with an at sign in front are replaced in Design.cpp */
 
 DatabaseWidget, DatabaseWidget:!active, DatabaseWidget #groupView, DatabaseWidget #tagView,
 EntryPreviewWidget *[blendIn="true"] {
@@ -21,7 +21,7 @@ QMenuBar {
 QMenuBar::item {
     background: transparent;
     padding: 5px 9px;
-    border-radius: 6px;
+    border-radius: @radius;
 }
 
 QMenuBar::item:selected, QMenuBar::item:pressed {
@@ -31,7 +31,7 @@ QMenuBar::item:selected, QMenuBar::item:pressed {
 
 QMenu {
     background: @raised;
-    border: 1px solid @border;
+    border: @borderWidth solid @border;
     padding: 5px;
 }
 
@@ -43,9 +43,9 @@ QMenu::separator {
 
 /* Buttons */
 QPushButton {
-    padding: 6px 14px;
-    border: 1px solid @border;
-    border-radius: 7px;
+    padding: @buttonHeight @buttonWidth;
+    border: @borderWidth solid @border;
+    border-radius: @radius;
     background: @raised;
     color: @text;
 }
@@ -88,8 +88,8 @@ QPushButton[hasMenu="true"] {
 /* Text fields */
 QLineEdit {
     padding: 5px 8px;
-    border: 1px solid @border;
-    border-radius: 7px;
+    border: @borderWidth solid @border;
+    border-radius: @radius;
     background: @base;
     color: @text;
     selection-background-color: @accent;
@@ -112,8 +112,8 @@ QComboBox QLineEdit, QSpinBox QLineEdit, QAbstractSpinBox QLineEdit {
 }
 
 QPlainTextEdit, QTextEdit {
-    border: 1px solid @border;
-    border-radius: 7px;
+    border: @borderWidth solid @border;
+    border-radius: @radius;
     background: @base;
     padding: 4px;
 }
@@ -127,7 +127,7 @@ QTreeView, QTableView, QListView {
 }
 
 QTreeView::item, QTableView::item {
-    padding: 4px;
+    padding: @row;
     border: none;
 }
 
@@ -136,6 +136,11 @@ QTreeView::item:hover:!selected, QTableView::item:hover:!selected {
 }
 
 QTreeView::item:selected, QTableView::item:selected {
+    background: @selection;
+    color: @text;
+}
+
+AppearanceDialog QListView::item:selected {
     background: @selection;
     color: @text;
 }
@@ -167,7 +172,7 @@ QScrollBar:horizontal {
 
 QScrollBar::handle {
     background: @border;
-    border-radius: 3px;
+    border-radius: @radiusSmall;
     margin: 2px 4px 2px 2px;
 }
 
@@ -193,8 +198,8 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
 /* Cards */
 QGroupBox {
     background: @raised;
-    border: 1px solid @border;
-    border-radius: 9px;
+    border: @borderWidth solid @border;
+    border-radius: @radiusCard;
     margin-top: 6px;
     padding: 14px 8px 8px 8px;
 }
@@ -206,27 +211,27 @@ QGroupBox::title {
 
 DatabaseOpenWidget #centralStack, DatabaseOpenWidget #publicSummaryLabel {
     background: @raised;
-    border: 1px solid @border;
-    border-radius: 12px;
+    border: @borderWidth solid @border;
+    border-radius: @radiusCard;
 }
 
 QToolTip {
     background: @raised;
     color: @text;
-    border: 1px solid @border;
+    border: @borderWidth solid @border;
     padding: 5px 7px;
 }
 
 QProgressBar {
     border: none;
-    border-radius: 3px;
+    border-radius: @radiusSmall;
     background: @border;
     color: @text;
     text-align: center;
 }
 
 QProgressBar::chunk {
-    border-radius: 3px;
+    border-radius: @radiusSmall;
     background: @accent;
 }
 
@@ -243,6 +248,6 @@ DatabaseWidget #SearchBanner, DatabaseWidget #KeeShareBanner {
     background: @selection;
     color: @text;
     border: none;
-    border-radius: 7px;
+    border-radius: @radius;
     padding: 4px;
 }

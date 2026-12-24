@@ -17,6 +17,8 @@
 
 #include "Font.h"
 
+#include "xl/Design.h" // KPXL-HOOK
+
 #include <QFontDatabase>
 #include <QGuiApplication>
 
@@ -44,5 +46,6 @@ QFont Font::fixedFont()
     fixedFont = QFontDatabase().font("Menlo", fixedFont.styleName(), defaultFont().pointSize());
     fixedFont.setPointSize(defaultFont().pointSize());
 #endif
+    Design::applyMonoFont(fixedFont); // KPXL-HOOK
     return fixedFont;
 }

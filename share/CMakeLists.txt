@@ -18,9 +18,11 @@ add_subdirectory(translations)
 
 file(GLOB wordlists_files "wordlists/*.wordlist")
 install(FILES ${wordlists_files} DESTINATION ${DATA_INSTALL_DIR}/wordlists)
+install(DIRECTORY xl/fonts DESTINATION ${DATA_INSTALL_DIR}) # KPXL-HOOK
 
 # Copy wordlists to build dir for use in tests
 file(COPY "wordlists" DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+file(COPY "xl/fonts" DESTINATION ${CMAKE_CURRENT_BINARY_DIR}) # KPXL-HOOK
 
 if(UNIX AND NOT APPLE AND NOT HAIKU)
     # Flatpak requires all host accessible files to use filenames based upon the app id

@@ -71,6 +71,18 @@ Merging adds to one entry what only the others have, and moves the others to the
 
 KeePassXL-Browser uses the same rules, so it only offers to save logins that aren't stored yet.
 
+### Old accounts
+**Reports → Old accounts** checks the sites of your logins, a few at a time, and sorts them:
+
+* **They don't exist anymore:** no address, or a domain that nobody owns.
+* **Suspicious:** the domain is for sale, or was registered after you saved the login. Don't type your password there.
+* **To review:** they go to another company, have an invalid certificate, don't answer...
+
+It connects to the home page of each site without cookies, and asks the date of the domain to its registry (RDAP). Usernames, passwords and full addresses are never sent, but your network and those services can see which sites are asked for. It doesn't log in by itself: it would give old passwords to whoever owns the domain now, and sites don't tell a closed account from a wrong password.
+
+### Appearance
+**View → Appearance** has six designs, dark and light, and lets you choose the typefaces and icons. Fonts and icons that you add stay in your settings folder. Collections like Font Awesome Pro can be used, but not redistributed, so they aren't part of KeePassXL.
+
 ### Post-quantum browser channel
 KeePassXL-Browser, KeePassXL's own extension, agrees on its session key with X25519 **and** ML-KEM-1024, so both would have to be broken. It refuses to connect without the post-quantum part. The official KeePassXC-Browser extension also works, with its usual encryption.
 

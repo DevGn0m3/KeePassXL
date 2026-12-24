@@ -33,6 +33,7 @@
 #include "gui/MainWindow.h"
 #include "gui/osutils/OSUtils.h"
 #include "keeshare/KeeShare.h"
+#include "xl/IconPack.h" // KPXL-HOOK
 
 class AdaptiveIconEngine : public QIconEngine
 {
@@ -185,7 +186,7 @@ QIcon Icons::icon(const QString& name, bool recolor, const QColor& overrideColor
 
     icon = QIcon::fromTheme(name);
     if (recolor) {
-        icon = QIcon(new AdaptiveIconEngine(icon, overrideColor));
+        icon = QIcon(new AdaptiveIconEngine(IconPack::wrap(name, icon), overrideColor)); // KPXL-HOOK
         icon.setIsMask(true);
     }
 

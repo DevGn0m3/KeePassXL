@@ -17,6 +17,7 @@
  */
 
 #include "MainWindow.h"
+#include "xl/AppearanceDialog.h" // KPXL-HOOK
 #include "ui_MainWindow.h"
 
 #include <QCloseEvent>
@@ -1962,6 +1963,7 @@ void MainWindow::restartApp(const QString& message)
 
 void MainWindow::initViewMenu()
 {
+    AppearanceDialog::addTo(m_ui->menuView, this); // KPXL-HOOK
     m_ui->actionThemeAuto->setData("auto");
     m_ui->actionThemeLight->setData("light");
     m_ui->actionThemeDark->setData("dark");

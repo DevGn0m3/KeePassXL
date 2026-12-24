@@ -26,6 +26,7 @@
 #include "gui/osutils/OSUtils.h"
 #include "gui/styles/dark/DarkStyle.h"
 #include "gui/styles/light/LightStyle.h"
+#include "xl/Design.h" // KPXL-HOOK
 #include "xl/ModernStyle.h" // KPXL-HOOK
 
 #include <QFileInfo>
@@ -217,6 +218,7 @@ void Application::applyFontSize()
         g_OriginalFontSize = font.pointSize();
     }
 
+    Design::applyFont(font); // KPXL-HOOK
     // Adjust application wide default font size
     auto newSize = g_OriginalFontSize + qBound(-2, config()->get(Config::GUI_FontSizeOffset).toInt(), 4);
     font.setPointSize(newSize);

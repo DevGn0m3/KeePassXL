@@ -21,6 +21,7 @@
 
 #include "BaseStyle.h"
 #include "phantomcolor.h"
+#include "xl/Design.h" // KPXL-HOOK
 
 #include <QAction>
 #include <QApplication>
@@ -68,14 +69,14 @@ namespace Phantom
         constexpr qint16 HeaderSortIndicator_Width = 12;
         constexpr qint16 TabBar_InactiveVShift = 0;
 
-        constexpr qreal TabBarTab_Rounding = 6.0; // KPXL-HOOK
-        constexpr qreal SpinBox_Rounding = 7.0; // KPXL-HOOK
-        constexpr qreal LineEdit_Rounding = 7.0; // KPXL-HOOK
-        constexpr qreal FrameFocusRect_Rounding = 5.0; // KPXL-HOOK
-        constexpr qreal PushButton_Rounding = 7.0; // KPXL-HOOK
-        constexpr qreal ToolButton_Rounding = 6.0; // KPXL-HOOK
+        const qreal& TabBarTab_Rounding = Design::cornerRadius; // KPXL-HOOK
+        const qreal& SpinBox_Rounding = Design::cornerRadius; // KPXL-HOOK
+        const qreal& LineEdit_Rounding = Design::cornerRadius; // KPXL-HOOK
+        const qreal& FrameFocusRect_Rounding = Design::cornerRadius; // KPXL-HOOK
+        const qreal& PushButton_Rounding = Design::cornerRadius; // KPXL-HOOK
+        const qreal& ToolButton_Rounding = Design::cornerRadius; // KPXL-HOOK
         constexpr qreal ProgressBar_Rounding = 3.0; // KPXL-HOOK
-        constexpr qreal GroupBox_Rounding = 8.0; // KPXL-HOOK
+        const qreal& GroupBox_Rounding = Design::cornerRadius; // KPXL-HOOK
         constexpr qreal SliderGroove_Rounding = 3.0; // KPXL-HOOK
         constexpr qreal SliderHandle_Rounding = 6.0; // KPXL-HOOK
 

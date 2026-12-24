@@ -2,6 +2,177 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="es">
 <context>
+    <name>AppearanceDialog</name>
+    <message>
+        <source>Appearance</source>
+        <translation>Apariencia</translation>
+    </message>
+    <message>
+        <source>Same as the system</source>
+        <translation>Igual que el sistema</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>Claro</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>Oscuro</translation>
+    </message>
+    <message>
+        <source>Add a font file…</source>
+        <translation>Agregar un archivo de tipografía…</translation>
+    </message>
+    <message>
+        <source>Any TTF or OTF file. It is only used by KeePassXL.</source>
+        <translation>Cualquier archivo TTF u OTF. Solo lo usa KeePassXL.</translation>
+    </message>
+    <message>
+        <source>Choose a folder…</source>
+        <translation>Elegir una carpeta…</translation>
+    </message>
+    <message>
+        <source>For example, the folder of Font Awesome, with "svgs" inside</source>
+        <translation>Por ejemplo, la carpeta de Font Awesome, con «svgs» adentro</translation>
+    </message>
+    <message>
+        <source>Theme:</source>
+        <translation>Tema:</translation>
+    </message>
+    <message>
+        <source>Typefaces</source>
+        <translation>Tipografías</translation>
+    </message>
+    <message>
+        <source>Interface:</source>
+        <translation>Interfaz:</translation>
+    </message>
+    <message>
+        <source>Passwords:</source>
+        <translation>Contraseñas:</translation>
+    </message>
+    <message>
+        <source>Icons</source>
+        <translation>Iconos</translation>
+    </message>
+    <message>
+        <source>Style:</source>
+        <translation>Estilo:</translation>
+    </message>
+    <message>
+        <source>Appearance…</source>
+        <translation>Apariencia…</translation>
+    </message>
+    <message>
+        <source>Choose another theme than "Classic" first, in the View menu.</source>
+        <translation>Primero elige un tema que no sea «Clásico», en el menú Ver.</translation>
+    </message>
+    <message>
+        <source>The usual one</source>
+        <translation>La habitual</translation>
+    </message>
+    <message>
+        <source>The one of the design</source>
+        <translation>La del diseño</translation>
+    </message>
+    <message>
+        <source>The one of the system</source>
+        <translation>La del sistema</translation>
+    </message>
+    <message>
+        <source>KeePassXL's icons</source>
+        <translation>Los de KeePassXL</translation>
+    </message>
+    <message>
+        <source>The ones in the folder</source>
+        <translation>Los de la carpeta</translation>
+    </message>
+    <message>
+        <source>Only the icons that are used are copied to your settings, and never leave this computer.</source>
+        <translation>Solo se copian a tu configuración los iconos que se usan, y nunca salen de esta computadora.</translation>
+    </message>
+    <message>
+        <source>You can use the icons of a collection that you have, such as Font Awesome Pro.</source>
+        <translation>Puedes usar los iconos de una colección que tengas, como Font Awesome Pro.</translation>
+    </message>
+    <message>
+        <source>Add a font file</source>
+        <translation>Agregar un archivo de tipografía</translation>
+    </message>
+    <message>
+        <source>Fonts</source>
+        <translation>Tipografías</translation>
+    </message>
+    <message>
+        <source>This file is not a font that can be used.</source>
+        <translation>Este archivo no es una tipografía que se pueda usar.</translation>
+    </message>
+    <message>
+        <source>Folder of the icons</source>
+        <translation>Carpeta de los iconos</translation>
+    </message>
+    <message>
+        <source>There are no SVG icons in this folder.</source>
+        <translation>No hay iconos SVG en esta carpeta.</translation>
+    </message>
+    <message>
+        <source>Icons replaced: %1 of %2</source>
+        <translation>Iconos reemplazados: %1 de %2</translation>
+    </message>
+    <message>
+        <source>This style has none of the icons that are needed.</source>
+        <translation>Este estilo no tiene ninguno de los iconos necesarios.</translation>
+    </message>
+    <message>
+        <source>Graphite</source>
+        <translation>Grafito</translation>
+    </message>
+    <message>
+        <source>Sober, with green accents</source>
+        <translation>Sobrio, con acentos verdes</translation>
+    </message>
+    <message>
+        <source>Ocean</source>
+        <translation>Océano</translation>
+    </message>
+    <message>
+        <source>Blue, rounded and with more space</source>
+        <translation>Azul, redondeado y con más espacio</translation>
+    </message>
+    <message>
+        <source>Paper</source>
+        <translation>Papel</translation>
+    </message>
+    <message>
+        <source>Warm, with a serif typeface</source>
+        <translation>Cálido, con tipografía con serifas</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation>Terminal</translation>
+    </message>
+    <message>
+        <source>Monospaced, with square corners</source>
+        <translation>Monoespaciado, con esquinas rectas</translation>
+    </message>
+    <message>
+        <source>Aurora</source>
+        <translation>Aurora</translation>
+    </message>
+    <message>
+        <source>Violet, soft and modern</source>
+        <translation>Violeta, suave y moderno</translation>
+    </message>
+    <message>
+        <source>High contrast</source>
+        <translation>Alto contraste</translation>
+    </message>
+    <message>
+        <source>Thick borders and a typeface made for low vision</source>
+        <translation>Bordes gruesos y tipografía pensada para baja visión</translation>
+    </message>
+</context>
+<context>
     <name>DuplicatesWidget</name>
     <message>
         <source>Not duplicates</source>
@@ -361,6 +532,189 @@ También se puede hacer después desde los informes.</translation>
     <message>
         <source>Warning: below the recommended %1 bits.</source>
         <translation>Advertencia: por debajo de los %1 bits recomendados.</translation>
+    </message>
+</context>
+<context>
+    <name>SitesWidget</name>
+    <message>
+        <source>Open the site</source>
+        <translation>Abrir el sitio</translation>
+    </message>
+    <message>
+        <source>It works</source>
+        <translation>Funciona</translation>
+    </message>
+    <message>
+        <source>Change the password</source>
+        <translation>Cambiar la contraseña</translation>
+    </message>
+    <message>
+        <source>Account closed</source>
+        <translation>Cuenta cerrada</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Título</translation>
+    </message>
+    <message>
+        <source>Username</source>
+        <translation>Usuario</translation>
+    </message>
+    <message>
+        <source>Site</source>
+        <translation>Sitio</translation>
+    </message>
+    <message>
+        <source>Saved since</source>
+        <translation>Guardado desde</translation>
+    </message>
+    <message>
+        <source>Domain registered</source>
+        <translation>Dominio registrado</translation>
+    </message>
+    <message>
+        <source>Remember today's date, and go to the next one</source>
+        <translation>Recordar la fecha de hoy y pasar al siguiente</translation>
+    </message>
+    <message>
+        <source>Tag the entry, open the site's page for it and go to the next one</source>
+        <translation>Etiquetar el apunte, abrir la página del sitio para hacerlo y pasar al siguiente</translation>
+    </message>
+    <message>
+        <source>Move the entry to the recycle bin, and go to the next one</source>
+        <translation>Mover el apunte a la papelera y pasar al siguiente</translation>
+    </message>
+    <message>
+        <source>There is no connection, so nothing was checked.</source>
+        <translation>No hay conexión, así que no se revisó nada.</translation>
+    </message>
+    <message>
+        <source>Checking %1 of %2: %3</source>
+        <translation>Revisando %1 de %2: %3</translation>
+    </message>
+    <message>
+        <source>They don't exist anymore (%1)</source>
+        <translation>Ya no existen (%1)</translation>
+    </message>
+    <message>
+        <source>Suspicious: don't type your password there (%1)</source>
+        <translation>Sospechosos: no escribas ahí tu contraseña (%1)</translation>
+    </message>
+    <message>
+        <source>To review (%1)</source>
+        <translation>Para revisar (%1)</translation>
+    </message>
+    <message>
+        <source>They answer (%1)</source>
+        <translation>Responden (%1)</translation>
+    </message>
+    <message>
+        <source>Confirmed by you (%1)</source>
+        <translation>Confirmados por ti (%1)</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Detener</translation>
+    </message>
+    <message>
+        <source>Check the sites</source>
+        <translation>Revisar los sitios</translation>
+    </message>
+    <message>
+        <source>Check again</source>
+        <translation>Revisar de nuevo</translation>
+    </message>
+    <message>
+        <source>Find out which of your %1 sites still exist and whether their owner changed. It connects to each one, and to the registry of its domain, without sending your username or password. Your network and those services can see which sites you ask for.</source>
+        <translation>Averigua cuáles de tus %1 sitios siguen existiendo y si cambiaron de dueño. Se conecta a cada uno y al registro de su dominio, sin enviar tu usuario ni tu contraseña. Tu red y esos servicios pueden ver por qué sitios preguntas.</translation>
+    </message>
+    <message>
+        <source>Sites checked: %1 of %2</source>
+        <translation>Sitios revisados: %1 de %2</translation>
+    </message>
+    <message>
+        <source>Select one to see why it is there. Open it, log in, and say how it went: the next one is selected for you.</source>
+        <translation>Selecciona uno para ver por qué está ahí. Ábrelo, inicia sesión e indica cómo te fue: el siguiente se selecciona solo.</translation>
+    </message>
+    <message>
+        <source>Nobody owns %1. Anybody could buy it and receive what is sent there.</source>
+        <translation>%1 no tiene dueño. Cualquiera podría comprarlo y recibir lo que se envíe ahí.</translation>
+    </message>
+    <message>
+        <source>%1 has no address on the internet anymore.</source>
+        <translation>%1 ya no tiene dirección en internet.</translation>
+    </message>
+    <message>
+        <source>%1 doesn't exist anymore, but %2 does. The site may have moved.</source>
+        <translation>%1 ya no existe, pero %2 sí. Puede que el sitio se haya mudado.</translation>
+    </message>
+    <message>
+        <source>The domain was registered on %1, after you saved this login: it may be someone else's.</source>
+        <translation>El dominio se registró el %1, después de que guardaras este acceso: puede ser de otra persona.</translation>
+    </message>
+    <message>
+        <source>The domain is for sale or only has ads.</source>
+        <translation>El dominio está en venta o solo tiene publicidad.</translation>
+    </message>
+    <message>
+        <source>Its certificate is not valid.</source>
+        <translation>Su certificado no es válido.</translation>
+    </message>
+    <message>
+        <source>It goes to %1. Check that it is the same company.</source>
+        <translation>Lleva a %1. Comprueba que sea la misma empresa.</translation>
+    </message>
+    <message>
+        <source>It doesn't answer.</source>
+        <translation>No responde.</translation>
+    </message>
+    <message>
+        <source>Its home page doesn't exist.</source>
+        <translation>Su página de inicio no existe.</translation>
+    </message>
+    <message>
+        <source>It answers with an error (%1).</source>
+        <translation>Responde con un error (%1).</translation>
+    </message>
+    <message>
+        <source>You confirmed that it worked on %1.</source>
+        <translation>Confirmaste que funcionaba el %1.</translation>
+    </message>
+    <message>
+        <source>Password since %1</source>
+        <translation>Contraseña desde el %1</translation>
+    </message>
+    <message>
+        <source>also used in other entries: %1</source>
+        <translation>usada también en otros apuntes: %1</translation>
+    </message>
+    <message>
+        <source>weak</source>
+        <translation>débil</translation>
+    </message>
+    <message>
+        <source>Suspicious site</source>
+        <translation>Sitio sospechoso</translation>
+    </message>
+    <message>
+        <source>%1 may belong to someone else now. You can look at it, but don't type your password there. Open it?</source>
+        <translation>%1 puede ser de otra persona ahora. Puedes mirarlo, pero no escribas ahí tu contraseña. ¿Abrirlo?</translation>
+    </message>
+    <message>
+        <source>Change password</source>
+        <translation>Cambiar contraseña</translation>
+    </message>
+    <message>
+        <source>Recycle bin</source>
+        <translation>Papelera</translation>
+    </message>
+    <message>
+        <source>This database has the recycle bin turned off. Turn it on in its settings, so nothing is lost for good.</source>
+        <translation>Esta base de datos tiene la papelera desactivada. Actívala en su configuración, para no perder nada definitivamente.</translation>
+    </message>
+    <message>
+        <source>Old accounts</source>
+        <translation>Cuentas viejas</translation>
     </message>
 </context>
 <context>

@@ -380,3 +380,7 @@ License: GPL-3
 Comment: builds on KeePassXC-Browser (https://github.com/keepassxreboot/keepassxc-browser),
  Copyright KeePassXC Team, GPL-3, and on @noble/post-quantum and @noble/hashes,
  Copyright Paul Miller, MIT
+
+Files: share/xl/fonts/*
+Copyright: The authors in share/xl/fonts/LICENSE.txt
+License: OFL-1.1

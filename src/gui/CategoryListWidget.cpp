@@ -232,7 +232,7 @@ void CategoryListWidgetDelegate::paint(QPainter* painter,
     auto mode = QIcon::Normal;
     if ((opt.state & QStyle::State_Enabled) == 0) {
         mode = QIcon::Disabled;
-    } else if (opt.state & QStyle::State_HasFocus) {
+    } else if (opt.state & (QStyle::State_HasFocus | QStyle::State_Selected)) { // KPXL-HOOK
         mode = QIcon::Selected;
     } else if (opt.state & QStyle::State_Active) {
         mode = QIcon::Active;
