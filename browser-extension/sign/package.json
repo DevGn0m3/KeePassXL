@@ -1,9 +1,0 @@
-{
-  "name": "keepassxl-browser-sign",
-  "description": "Only what is needed to have the extension signed by Mozilla, apart from what builds it",
-  "private": true,
-  "license": "GPL-3.0-or-later",
-  "devDependencies": {
-    "web-ext": "10.10.0"
-  }
-}

@@ -145,8 +145,8 @@ jobs:
       - name: Have it signed by Mozilla
         env:
           GH_TOKEN: ${{ github.token }}
-          WEB_EXT_API_KEY: ${{ secrets.AMO_ISSUER }}
-          WEB_EXT_API_SECRET: ${{ secrets.AMO_SECRET }}
+          AMO_ISSUER: ${{ secrets.AMO_ISSUER }}
+          AMO_SECRET: ${{ secrets.AMO_SECRET }}
         run: |
           mkdir signed
           name=$(basename files/*-firefox.zip .zip)
@@ -154,16 +154,12 @@ jobs:
           for release in $(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name'); do
             gh release download "$release" --pattern "$name.xpi" --dir signed 2>/dev/null && exit
           done
-          if [ -z "$WEB_EXT_API_KEY" ]; then
+          if [ -z "$AMO_ISSUER" ]; then
             echo "::notice::There are no keys from Mozilla, so the extension for Firefox isn't signed"
             exit
           fi
-          (cd browser-extension/sign && npm ci --ignore-scripts >/dev/null)
-          unzip -q "files/$name.zip" -d extension
           git archive -o source.zip HEAD browser-extension share/icons/application/scalable/apps/keepassxc.svg
-          browser-extension/sign/node_modules/.bin/web-ext sign --channel unlisted --source-dir extension \
-            --artifacts-dir signed --upload-source-code source.zip
-          mv signed/*.xpi "signed/$name.xpi"
+          node browser-extension/sign.mjs "files/$name.zip" source.zip "signed/$name.xpi"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: signed
