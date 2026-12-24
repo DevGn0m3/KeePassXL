@@ -129,6 +129,10 @@ void PeerGuard::check(QLocalSocket* socket, const std::function<void()>& accepte
 
 void PeerGuard::check(QLocalSocket* socket, const PeerIdentity& peer, const std::function<void()>& accepted)
 {
+    if (m_forgotten != s_forgotten) {
+        m_forgotten = s_forgotten;
+        m_allowed.clear();
+    }
     const auto key = peer.trustKey();
     if (!peer.supported || peer.isKnownBrowser() || m_allowed.contains(key)
         || (peer.canBeRemembered() && allowedPeers().contains(key))) {
@@ -213,6 +217,7 @@ QStringList PeerGuard::allowedPeers()
 void PeerGuard::forgetAllowedPeers()
 {
     settings().remove(AllowedKey);
+    ++s_forgotten;
 }
 
 void PeerGuard::addSettings(QWidget* page)

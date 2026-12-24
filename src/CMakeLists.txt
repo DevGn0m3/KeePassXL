@@ -425,9 +425,9 @@ if(WIN32)
             WIN32_ResourceFiles
             NAME "KeePassXL" # KPXL-HOOK
             COMPANY_NAME "KeePassXL" # KPXL-HOOK
-            VERSION_MAJOR ${KEEPASSXC_VERSION_MAJOR}
-            VERSION_MINOR ${KEEPASSXC_VERSION_MINOR}
-            VERSION_PATCH ${KEEPASSXC_VERSION_PATCH}
+            VERSION_MAJOR ${KEEPASSXL_VERSION_MAJOR} # KPXL-HOOK
+            VERSION_MINOR ${KEEPASSXL_VERSION_MINOR} # KPXL-HOOK
+            VERSION_PATCH ${KEEPASSXL_VERSION_PATCH} # KPXL-HOOK
     )
     list(APPEND WIN32_ResourceFiles "${CMAKE_SOURCE_DIR}/share/windows/icon.rc")
     target_sources(${PROGNAME} PUBLIC ${WIN32_ResourceFiles})

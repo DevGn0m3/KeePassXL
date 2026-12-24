@@ -3,8 +3,10 @@
 list(APPEND core_SOURCES
         xl/BrandTranslator.cpp
         xl/ImportSettings.cpp
+        xl/MaskedAttachments.cpp
         xl/MaskedAttributes.cpp
         xl/MaskedKey.cpp
+        xl/MaskedText.cpp
         xl/ScrubbingFree.cpp
         xl/TemplateGenerator.cpp
         xl/WordListImporter.cpp)

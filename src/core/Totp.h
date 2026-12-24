@@ -19,6 +19,8 @@
 #ifndef QTOTP_H
 #define QTOTP_H
 
+#include "xl/MaskedText.h" // KPXL-HOOK
+
 #include <QMetaType>
 #include <QString>
 
@@ -55,7 +57,7 @@ namespace Totp
         Totp::StorageFormat format;
         Totp::Encoder encoder;
         Totp::Algorithm algorithm;
-        QString key;
+        MaskedText key; // KPXL-HOOK
         uint digits;
         uint step;
     };

@@ -117,6 +117,7 @@ protected:
         bool badCertificate = false;
         QUrl url; ///< After the redirections
         QByteArray body;
+        bool blocked = false; ///< By a redirection that was not followed
     };
     using LookupDone = std::function<void(bool exists)>;
     using FetchDone = std::function<void(const Answer&)>;
@@ -124,6 +125,9 @@ protected:
     // Replaced in the tests
     virtual void lookup(const QString& host, const LookupDone& done);
     virtual void fetch(const QUrl& url, qint64 maxSize, const FetchDone& done);
+
+    /// Whoever has an old domain now must not be able to send requests to this network
+    virtual bool mayFollow(const QUrl& from, const QUrl& to) const;
 
     int m_pause = 400; ///< Between one site and the next, in ms
 

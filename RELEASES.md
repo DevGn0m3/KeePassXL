@@ -2,6 +2,32 @@
 
 The first section whose title is the version in `utils/xl-version` becomes the text of the release.
 
+## 1.0.0-beta4
+
+Based on KeePassXC 2.8.0. **It is a beta: keep a backup of your database.** This version is about security.
+
+**New**
+- **TOTP keys and attachments are masked in memory** too, like passwords.
+- The result of a review of KeePassXL's own code:
+  - The question that the extension asks about stored logins is limited, so that it can't be used to try passwords.
+  - An address without HTTPS can't be added to an entry that uses it.
+  - The old accounts report doesn't follow a site that redirects to your own network.
+  - "Forget allowed programs" also takes back the permissions given only until KeePassXL is closed.
+  - The tools that build the AppImage are fixed versions, and their contents are checked.
+- **KeePassXL-Browser 1.2.0** has its own icon in Firefox, which has to be version 140 or later.
+- [Security](https://github.com/DevGn0m3/KeePassXL/blob/master/SECURITY.md), [privacy](https://github.com/DevGn0m3/KeePassXL/blob/master/PRIVACY.md) and [code signing](https://github.com/DevGn0m3/KeePassXL/blob/master/CODE_SIGNING.md) policies.
+
+**Which file**
+- `windows-x64-setup.exe`: installer for Windows 10 and 11
+- `windows-x64-portable.zip`: Windows, without installing
+- `linux-x86_64.AppImage`: Linux with glibc 2.39 or later (Kali, Ubuntu 24.04, Fedora 40)
+- `KeePassXL-Browser`: the extension, for Chromium and for Firefox. Update it together with the app.
+
+**Known limits**
+- The files have no commercial signature, so Windows may show a warning.
+- In Firefox, if there is no `xpi` file here, the extension can only be loaded temporarily.
+- There is no macOS version.
+
 ## 1.0.0-beta3
 
 Based on KeePassXC 2.8.0. **It is a beta: keep a backup of your database.**

@@ -36,7 +36,7 @@ HOOKS=(
     CMakeLists.txt:6
     share/CMakeLists.txt:2
     share/translations/CMakeLists.txt:1
-    src/CMakeLists.txt:3
+    src/CMakeLists.txt:6
     src/browser/BrowserAction.cpp:3
     src/browser/BrowserAction.h:1
     src/browser/BrowserHost.cpp:5
@@ -53,8 +53,11 @@ HOOKS=(
     src/core/Config.cpp:5
     src/core/Config.h:1
     src/core/Database.cpp:7
+    src/core/EntryAttachments.cpp:1
+    src/core/EntryAttachments.h:3
     src/core/EntryAttributes.h:2
     src/core/Tools.cpp:2
+    src/core/Totp.h:2
     src/core/Translator.cpp:3
     src/format/Kdbx3Reader.cpp:2
     src/format/Kdbx3Writer.cpp:2
@@ -69,8 +72,10 @@ HOOKS=(
     src/gui/MainWindow.cpp:4
     src/gui/PasswordGeneratorWidget.cpp:6
     src/gui/PasswordGeneratorWidget.h:2
+    src/gui/TotpSetupDialog.cpp:1
     src/gui/UpdateCheckDialog.cpp:1
     src/gui/WelcomeWidget.cpp:1
+    src/gui/entry/EntryAttachmentsModel.cpp:1
     src/gui/osutils/nixutils/NixUtils.cpp:1
     src/gui/reports/ReportsDialog.cpp:4
     src/gui/styles/base/BaseStyle.cpp:14

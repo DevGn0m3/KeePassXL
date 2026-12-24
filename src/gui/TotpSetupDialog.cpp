@@ -113,7 +113,7 @@ void TotpSetupDialog::init()
     // Read entry totp settings
     auto settings = m_entry->totpSettings();
     if (settings) {
-        auto key = settings->key;
+        QString key = settings->key; // KPXL-HOOK
         m_ui->seedEdit->setText(key.remove("="));
         m_ui->seedEdit->setCursorPosition(0);
         m_ui->stepSpinBox->setValue(settings->step);

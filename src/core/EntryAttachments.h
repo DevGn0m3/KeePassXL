@@ -22,6 +22,8 @@
 #include "core/ModifiableObject.h"
 
 #include <QHash>
+#include "xl/MaskedAttachments.h" // KPXL-HOOK
+
 #include <QMap>
 #include <QObject>
 #include <QSharedPointer>
@@ -48,6 +50,7 @@ public:
     bool operator==(const EntryAttachments& other) const;
     bool operator!=(const EntryAttachments& other) const;
     int attachmentsSize() const;
+    int attachmentSize(const QString& key) const; // KPXL-HOOK
     bool openAttachment(const QString& key, QString* errorMessage = nullptr);
 
 signals:
@@ -66,7 +69,7 @@ private slots:
 private:
     void disconnectAndEraseExternalFile(const QString& path);
 
-    QMap<QString, QByteArray> m_attachments;
+    MaskedAttachments m_attachments; // KPXL-HOOK
     QHash<QString, QString> m_openedAttachments;
     QHash<QString, QString> m_openedAttachmentsInverse;
     QHash<QString, QSharedPointer<FileWatcher>> m_attachmentFileWatchers;

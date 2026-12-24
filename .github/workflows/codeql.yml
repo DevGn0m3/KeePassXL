@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - 'develop'
+      - 'master'
       - 'xl-ci/**'
       - 'release/**'
   pull_request:
+  workflow_dispatch: # KPXL
   schedule:
     - cron: '5 16 * * 3'
 

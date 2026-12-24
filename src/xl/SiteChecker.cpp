@@ -343,10 +343,17 @@ void SiteChecker::lookup(const QString& host, const LookupDone& done)
     });
 }
 
+bool SiteChecker::mayFollow(const QUrl& from, const QUrl& to) const
+{
+    return isPublic(to.host())
+           && (to.scheme() == QLatin1String("https")
+               || (to.scheme() == QLatin1String("http") && from.scheme() == QLatin1String("http")));
+}
+
 void SiteChecker::fetch(const QUrl& url, qint64 maxSize, const FetchDone& done)
 {
     QNetworkRequest request(url);
-    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::UserVerifiedRedirectPolicy);
     request.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
     request.setAttribute(QNetworkRequest::CookieSaveControlAttribute, QNetworkRequest::Manual);
     request.setAttribute(QNetworkRequest::AuthenticationReuseAttribute, QNetworkRequest::Manual);
@@ -360,6 +367,17 @@ void SiteChecker::fetch(const QUrl& url, qint64 maxSize, const FetchDone& done)
 
     auto* reply = m_network->get(request);
     auto answer = QSharedPointer<Answer>::create();
+    auto previous = QSharedPointer<QUrl>::create(url);
+    connect(reply, &QNetworkReply::redirected, this, [this, reply, answer, previous](const QUrl& target) {
+        const auto next = previous->resolved(target);
+        if (mayFollow(*previous, next)) {
+            *previous = next;
+            emit reply->redirectAllowed();
+        } else {
+            answer->blocked = true;
+            QMetaObject::invokeMethod(reply, &QNetworkReply::abort, Qt::QueuedConnection);
+        }
+    });
     connect(reply, &QNetworkReply::sslErrors, this, [answer](const QList<QSslError>&) {
         answer->badCertificate = true; // and it isn't ignored, so it ends here
     });
@@ -370,9 +388,12 @@ void SiteChecker::fetch(const QUrl& url, qint64 maxSize, const FetchDone& done)
             QMetaObject::invokeMethod(reply, &QNetworkReply::abort, Qt::QueuedConnection);
         }
     });
-    connect(reply, &QNetworkReply::finished, this, [reply, answer, done] {
+    connect(reply, &QNetworkReply::finished, this, [reply, answer, previous, done] {
         answer->status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-        answer->url = reply->url();
+        answer->url = *previous;
+        if (answer->blocked && !answer->status) {
+            answer->status = 302; // it is there, but it doesn't lead anywhere useful
+        }
         reply->deleteLater();
         done(*answer);
     });

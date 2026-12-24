@@ -18,6 +18,7 @@
 #include "core/Database.h"
 #include "core/Entry.h"
 #include "core/Group.h"
+#include "core/Totp.h"
 #include "crypto/Crypto.h"
 #include "crypto/CryptoHash.h"
 #include "crypto/Random.h"
@@ -25,9 +26,11 @@
 #include "format/KeePass2.h"
 #include "keys/CompositeKey.h"
 #include "keys/PasswordKey.h"
+#include "xl/MaskedAttachments.h"
 #include "xl/ScrubbingFree.h"
 #include "xl/SecretBytes.h"
 
+#include <QElapsedTimer>
 #include <QFile>
 #include <QTemporaryDir>
 #include <QTest>
@@ -81,6 +84,17 @@ private:
     static Needle randomSecret()
     {
         return Needle::fromBytes(randomGen()->randomArray(16).toHex());
+    }
+
+    // As TOTP keys are written
+    static Needle randomBase32()
+    {
+        static const char letters[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+        auto bytes = randomGen()->randomArray(32);
+        for (auto& c : bytes) {
+            c = letters[static_cast<uchar>(c) % 32];
+        }
+        return Needle::fromBytes(bytes);
     }
 
     static int countIn(const char* data, qint64 size, const QByteArray& veiled)
@@ -147,7 +161,12 @@ private:
     }
 
     static void
-    createDatabase(const QString& path, const Needle& master, const Needle& title, const Needle& entryPassword)
+    createDatabase(const QString& path,
+                   const Needle& master,
+                   const Needle& title,
+                   const Needle& entryPassword,
+                   const Needle& totp,
+                   const Needle& attachment)
     {
         Database db;
         auto kdf = QSharedPointer<Argon2Kdf>::create(Argon2Kdf::Type::Argon2id);
@@ -162,6 +181,8 @@ private:
         entry->setTitle(unveil(title));
         entry->attributes()->set("extra", unveil(entryPassword));
         entry->setPassword(unveil(entryPassword));
+        entry->setTotp(Totp::createSettings(unveil(totp)));
+        entry->attachments()->set("file.txt", unveil(attachment).toUtf8());
         entry->setGroup(db.rootGroup());
         QString error;
         QVERIFY2(db.saveAs(path, Database::Atomic, {}, &error), qPrintable(error));
@@ -185,6 +206,40 @@ private slots:
         QVERIFY(copies(secret) >= 1);
     }
 
+    // The history of an entry repeats its files, which would use up the memory
+    void testEqualAttachmentsAreShared()
+    {
+        const auto data = randomGen()->randomArray(1000);
+        MaskedAttachments a, b;
+        a.insert("one", data);
+        b.insert("one", QByteArray(data.constData(), data.size()));
+        QVERIFY(a == b);
+        QCOMPARE(b.value("one"), data);
+        QCOMPARE(a.size("one"), 1000);
+        a.remove("one");
+        QCOMPARE(b.value("one"), data);
+        b.insert("one", "other");
+        QVERIFY(a != b);
+        a.insert("one", "other");
+        QVERIFY(a == b);
+        a.insert("empty", {});
+        QVERIFY(a.contains("empty"));
+        QCOMPARE(a.value("empty"), QByteArray());
+        QCOMPARE(a.values().size(), 2);
+        a.clear();
+        QVERIFY(a.isEmpty());
+
+        const auto size = 20 * 1024 * 1024;
+        const auto large = randomGen()->randomArray(size);
+        QElapsedTimer timer;
+        timer.start();
+        for (int i = 0; i < 10; ++i) {
+            a.insert(QString::number(i), large);
+        }
+        QCOMPARE(a.value("9"), large);
+        qInfo("ten times 20 MiB: %lld ms", timer.elapsed());
+    }
+
     void testUnlockAndLock()
     {
         QTemporaryDir dir;
@@ -197,19 +252,31 @@ private slots:
         const auto entryPasswordWide = Needle::fromUtf16(unveil(entryPassword));
         const auto title = randomSecret();
         const auto titleWide = Needle::fromUtf16(unveil(title));
-        createDatabase(path, master, title, entryPassword);
+        const auto totp = randomBase32();
+        const auto totpWide = Needle::fromUtf16(unveil(totp));
+        const auto attachment = randomSecret();
+        createDatabase(path, master, title, entryPassword, totp, attachment);
 
         auto db = QSharedPointer<Database>::create();
         QString error;
         QVERIFY2(db->open(path, makeKey(master), &error), qPrintable(error));
         const auto transformed = Needle::fromBytes(db->transformedDatabaseKey());
 
+        // As the list and the preview do
+        auto* opened = db->rootGroup()->entries().first();
+        QVERIFY(opened->hasValidTotp());
+        QCOMPARE(opened->totp().size(), 6);
+        QCOMPARE(opened->attachments()->attachmentsSize(), 8 + 32);
+
         const QList<QPair<const char*, const Needle*>> keyMaterial = {{"master password (UTF-8)", &master},
                                                                       {"master password (UTF-16)", &masterWide},
                                                                       {"master password hash", &masterHash},
                                                                       {"database key", &transformed},
                                                                       {"entry password (UTF-8)", &entryPassword},
-                                                                      {"entry password (UTF-16)", &entryPasswordWide}};
+                                                                      {"entry password (UTF-16)", &entryPasswordWide},
+                                                                      {"TOTP key (Latin-1)", &totp},
+                                                                      {"TOTP key (UTF-16)", &totpWide},
+                                                                      {"attachment", &attachment}};
         QStringList leaks;
         for (const auto& item : keyMaterial) {
             const int n = copies(*item.second);
@@ -226,6 +293,9 @@ private slots:
         // And the password can still be read
         QCOMPARE(CryptoHash::hash(db->rootGroup()->entries().first()->password().toUtf8(), CryptoHash::Sha256),
                  CryptoHash::hash(unveil(entryPassword).toUtf8(), CryptoHash::Sha256));
+
+        QCOMPARE(CryptoHash::hash(opened->attachments()->value("file.txt"), CryptoHash::Sha256),
+                 CryptoHash::hash(unveil(attachment).toUtf8(), CryptoHash::Sha256));
 
         db.reset();
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);

@@ -80,6 +80,9 @@ private:
     AskFunction m_ask;
     QHash<QString, QList<Request>> m_pending;
     QSet<QString> m_allowed;
+    /// Changes each time that the user forgets the programs, also for the ones allowed only this time
+    static inline int s_forgotten = 0;
+    int m_forgotten = s_forgotten;
     QSet<QString> m_blocked;
 };
 

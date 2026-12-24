@@ -207,6 +207,12 @@ bool EntryAttachments::operator!=(const EntryAttachments& other) const
     return m_attachments != other.m_attachments;
 }
 
+// KPXL-HOOK: without having to reveal it
+int EntryAttachments::attachmentSize(const QString& key) const
+{
+    return m_attachments.size(key);
+}
+
 int EntryAttachments::attachmentsSize() const
 {
     int size = 0;

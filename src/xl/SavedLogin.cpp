@@ -28,7 +28,32 @@
 #include "core/Group.h"
 #include "core/Metadata.h"
 
+#include <QElapsedTimer>
+#include <QQueue>
 #include <QUrl>
+
+#include <algorithm>
+
+namespace
+{
+    // When each of the last misses happened
+    QQueue<qint64>& misses()
+    {
+        static QQueue<qint64> times;
+        return times;
+    }
+
+    // Setting the clock doesn't change it
+    qint64 now()
+    {
+        static const auto timer = [] {
+            QElapsedTimer started;
+            started.start();
+            return started;
+        }();
+        return timer.elapsed();
+    }
+} // namespace
 
 SavedLogin SavedLogin::find(const Database* db,
                             const QStringList& keys,
@@ -86,6 +111,35 @@ SavedLogin SavedLogin::find(const Database* db,
     return elsewhere;
 }
 
+bool SavedLogin::mayAsk()
+{
+    auto& times = misses();
+    while (!times.isEmpty() && now() - times.head() > 60 * 1000) {
+        times.dequeue();
+    }
+    return times.size() < MaxMisses;
+}
+
+void SavedLogin::countMiss()
+{
+    misses().enqueue(now());
+}
+
+bool SavedLogin::canAddSite(const QString& url) const
+{
+    if (status != Elsewhere) {
+        return false;
+    }
+    if (url.startsWith(QLatin1String("https://"), Qt::CaseInsensitive)) {
+        return true;
+    }
+    // Otherwise, whoever controls the network could get the password from the insecure address
+    const auto urls = entry->getAllUrls();
+    return std::all_of(urls.cbegin(), urls.cend(), [](const QString& known) {
+        return known.startsWith(QLatin1String("http://"), Qt::CaseInsensitive);
+    });
+}
+
 void SavedLogin::addSite(const QString& url) const
 {
     const QUrl full(url);
@@ -125,6 +179,11 @@ QJsonObject BrowserAction::handleSavedLogin(const QJsonObject& json, const QStri
         return getErrorReply(action, ERROR_KEEPASS_NO_URL_PROVIDED);
     }
 
+    if (!SavedLogin::mayAsk()) {
+        qWarning("Too many logins that aren't stored were asked for. Waiting before answering again.");
+        return buildResponse(action, request.incrementedNonce, {{"status", QStringLiteral("none")}});
+    }
+
     const auto connections = getConnectionKeys(request);
     auto databases = browserSettings()->searchInAllDatabases()
                          ? browserService()->getOpenDatabases()
@@ -155,6 +214,12 @@ QJsonObject BrowserAction::handleSavedLogin(const QJsonObject& json, const QStri
         if (found.status == SavedLogin::None) {
             found = result;
         }
+    }
+
+    if (found.status == SavedLogin::None) {
+        SavedLogin::countMiss();
+    } else if (found.status == SavedLogin::Elsewhere && !found.canAddSite(url)) {
+        found = {};
     }
 
     if (action == QLatin1String("kpxl-add-site") && found.status == SavedLogin::Elsewhere) {

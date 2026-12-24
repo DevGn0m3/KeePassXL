@@ -8,7 +8,7 @@
 
   <!-- Badges en fila horizontal -->
   ![Static Badge](https://img.shields.io/badge/License-GPL--2.0%20%2F%20GPL--3.0-blue)
-  ![Static Badge](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-green)
+  ![Static Badge](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-green)
   ![Static Badge](https://img.shields.io/badge/Status-Active_Fork-orange)
   ![Static Badge](https://img.shields.io/github/issues/DevGn0m3/KeePassXL/Help%20Wanted)
   ![Help Wanted](https://img.shields.io/badge/help%20wanted-contribute-blue)
@@ -49,8 +49,8 @@ In the password generator's **Template** tab (or `keepassxl-cli template`), you 
 * The master password hash, key file and database key are stored XORed with a random mask that changes on every use. Both parts are kept in separate locked allocations.
 * Temporary copies of those keys are wiped as soon as they are used. On Linux, everything the process frees is wiped too. On Windows, so is everything that Qt frees.
 * A test scans the process's own memory and fails if it finds the master password or those keys, with the database open or closed.
-* Passwords and additional attributes of the entries are masked too, and only exist in clear while they are being used.
-* **Limits:** titles, user names, URLs, notes, attachments and TOTP secrets are in clear while the database is unlocked. An attacker who can read the whole memory and knows KeePassXL can rebuild a masked key.
+* Passwords, additional attributes, TOTP keys and attachments of the entries are masked too, and only exist in clear while they are being used.
+* **Limits:** titles, user names, URLs and notes are in clear while the database is unlocked. An attacker who can read the whole memory and knows KeePassXL can rebuild a masked key.
 
 ### Who can connect as a browser
 A program that copies the extension's keys from your browser profile could ask KeePassXC for passwords. KeePassXL also checks which program opened the connection:
@@ -87,14 +87,14 @@ It connects to the home page of each site without cookies, and asks the date of 
 KeePassXL-Browser, KeePassXL's own extension, agrees on its session key with X25519 **and** ML-KEM-1024, so both would have to be broken. It refuses to connect without the post-quantum part. The official KeePassXC-Browser extension also works, with its usual encryption.
 
 * **Chrome, Edge, Brave and Vivaldi:** download the *chromium* ZIP from [Releases](https://github.com/DevGn0m3/KeePassXL/releases), unzip it, open `chrome://extensions`, turn on **Developer mode** and choose **Load unpacked**.
-* **Firefox:** it isn't signed by Mozilla yet, so it can only be loaded temporarily, from `about:debugging`.
+* **Firefox:** open the *firefox.xpi* file from Releases. If there isn't one, Mozilla hasn't signed that version, and the ZIP can only be loaded temporarily, from `about:debugging`.
 * Its source and how to build it are in [browser-extension](browser-extension).
 
 ### Next to KeePassXC
 Both can be installed. KeePassXL has its own settings, and copies KeePassXC's the first time it runs. The official extension can only talk to one of them: it stays with KeePassXC if it was there first, unless you change it in **Settings → Browser Integration → Advanced**.
 
 ### Download
-From [Releases](https://github.com/DevGn0m3/KeePassXL/releases): a Windows installer, a portable ZIP and a Linux AppImage. They aren't signed with a commercial certificate, so Windows may show a warning. To check that a file was built here from the public source:
+From [Releases](https://github.com/DevGn0m3/KeePassXL/releases): a Windows installer, a portable ZIP and a Linux AppImage. They aren't signed with a [certificate](CODE_SIGNING.md) yet, so Windows may show a warning. To check that a file was built here from the public source:
 
 `gh attestation verify <file> --repo DevGn0m3/KeePassXL`
 
@@ -149,6 +149,14 @@ KeePassXL's own code lives in `src/xl/` and `tests/xl/`, which don't exist upstr
 ## Generative AI & Code Integrity
 
 We acknowledge that Generative AI is a standard element of modern development environments. Contributions leveraging AI assistants or automated agents are welcome, provided they go through our thorough review process. **Any automated or vibe-coded PR submissions must be transparently documented in the pull request.** Security and rigorous code inspection remain absolute.
+
+---
+
+## Security, privacy and code signing
+
+* [Security](SECURITY.md): how to report a vulnerability in private, and what this program can and can't protect.
+* [Privacy policy](PRIVACY.md): what it connects to, and when.
+* [Code signing policy](CODE_SIGNING.md): who approves the releases, and how to check them.
 
 ---
 

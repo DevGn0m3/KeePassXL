@@ -48,6 +48,16 @@ struct SavedLogin
     static SavedLogin
     find(const Database* db, const QStringList& keys, const QString& url, const QString& login, const QString& password);
 
+    /**
+     * Whether one more question may be answered. A program that got to connect as a
+     * browser could otherwise try passwords here as fast as it can.
+     */
+    static bool mayAsk();
+    static void countMiss();
+    static constexpr int MaxMisses = 30; ///< In any minute
+
+    /// Secure addresses, or any if the entry has no secure one
+    bool canAddSite(const QString& url) const;
     /// Add an address to an entry found Elsewhere
     void addSite(const QString& url) const;
 };

@@ -28,6 +28,7 @@
 
 #include <QElapsedTimer>
 #include <QPushButton>
+#include <QRandomGenerator>
 #include <QTest>
 #include <QTreeWidget>
 
@@ -273,6 +274,113 @@ private slots:
         add("https://a.site.com", "fede", "1");
         add("https://b.site.com", "fede", "2");
         QVERIFY(find().isEmpty());
+    }
+
+    // Whatever is in the database, merging leaves each piece of data in some entry
+    void testNothingIsEverLost()
+    {
+        QRandomGenerator random(20261224);
+        const auto one = [&](const QStringList& options) { return options.at(random.bounded(int(options.size()))); };
+        for (int round = 0; round < 400; ++round) {
+            init();
+            for (int i = random.bounded(3, 14); i > 0; --i) {
+                auto* entry = add(one({"https://site.com", "https://www.site.com/login", "http://site.com", "",
+                                       "https://mail.site.com", "android://x@com.site.app/", "https://other.com",
+                                       "\"https://site.com/x\"", "https://*.site.com", "192.168.0.1:8080"}),
+                                  one({"fede@mail.com", "Fede@mail.com ", "ana", ""}),
+                                  one({"one", "one", "two", ""}),
+                                  one({"Site", "site.com", "", "Work"}));
+                entry->setNotes(one({"", "", "note", "other note", "a note", " "}));
+                if (random.bounded(4) == 0) {
+                    entry->attachments()->set(one({"a.txt", "b"}), one({"1", "2"}).toUtf8());
+                }
+                if (random.bounded(4) == 0) {
+                    entry->attributes()->set(one({"PIN", "Phone"}), one({"11", "22"}), true);
+                }
+                if (random.bounded(6) == 0) {
+                    entry->setTotp(Totp::createSettings(one({"JBSWY3DPEHPK3PXP", "JBSWY3DPEHPK3PXQ"})));
+                }
+                if (random.bounded(8) == 0) {
+                    entry->attributes()->set(EntryAttributes::KPEX_PASSKEY_CREDENTIAL_ID, one({"1", "2"}), true);
+                }
+                if (random.bounded(6) == 0) {
+                    entry->setTags(one({"x", "y"}));
+                }
+            }
+
+            // Everything that is in entries that aren't in the recycle bin
+            const auto contents = [this] {
+                QSet<QString> all;
+                for (const auto* entry : m_db->rootGroup()->entriesRecursive()) {
+                    if (entry->isRecycled()) {
+                        continue;
+                    }
+                    const auto user = LoginSite::normalizedUser(entry->username());
+                    for (const auto& site : LoginSite::ofEntry(entry)) {
+                        all << "login|" + site.key + '|' + user + '|' + entry->password();
+                    }
+                    all << "password|" + entry->password();
+                    for (const auto& name : entry->attachments()->keys()) {
+                        all << "file|" + QString::fromUtf8(entry->attachments()->value(name));
+                    }
+                    for (const auto& name : {"PIN", "Phone", "PIN (2)", "Phone (2)"}) {
+                        if (entry->attributes()->hasKey(name)) {
+                            all << QString("attribute|%1|%2").arg(QString(name).section(' ', 0, 0),
+                                                                  entry->attributes()->value(name));
+                        }
+                    }
+                    if (entry->hasTotp()) {
+                        all << "totp|" + QString(entry->totpSettings()->key);
+                    }
+                    all << "passkey|" + entry->attributes()->value(EntryAttributes::KPEX_PASSKEY_CREDENTIAL_ID);
+                    for (const auto& tag : entry->tagList()) {
+                        all << "tag|" + tag;
+                    }
+                    for (const auto& note : {"other note", "a note"}) {
+                        if (entry->notes().contains(note)) {
+                            all << QString("note|") + note;
+                        }
+                    }
+                }
+                // The same login without its user is no news if it is there with it
+                return all;
+            };
+
+            const auto before = contents();
+            const auto count = m_db->rootGroup()->entriesRecursive().size();
+            for (int step = 0; step < 50; ++step) {
+                DuplicateGroup next;
+                for (const auto& group : find()) {
+                    if (group.kind != DuplicateGroup::Conflict) {
+                        next = group;
+                        break;
+                    }
+                }
+                if (next.entries.isEmpty()) {
+                    break;
+                }
+                QVERIFY(step < 49);
+                // Also if the one to keep is another than the suggested
+                auto others = next.entries;
+                auto* keep = others.takeAt(random.bounded(int(others.size())));
+                DuplicateFinder::merge(keep, others);
+            }
+            const auto after = contents();
+            for (const auto& item : before) {
+                if (after.contains(item)) {
+                    continue;
+                }
+                // Those without a user now have it
+                const auto parts = item.split('|');
+                const bool nowWithUser =
+                    parts.first() == "login" && parts.at(2).isEmpty()
+                    && std::any_of(after.cbegin(), after.cend(), [&](const QString& other) {
+                           return other.startsWith("login|" + parts.at(1) + '|') && other.endsWith('|' + parts.at(3));
+                       });
+                QVERIFY2(nowWithUser, qPrintable(QString("Round %1 lost %2").arg(round).arg(item)));
+            }
+            QCOMPARE(m_db->rootGroup()->entriesRecursive().size(), count);
+        }
     }
 
     void testReferences()

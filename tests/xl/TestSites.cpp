@@ -67,6 +67,11 @@ public:
         pages["https://" + host + "/"] = {status, false, QUrl(to), body};
     }
 
+    bool mayFollow(const QUrl& from, const QUrl& to) const override
+    {
+        return to.host() == "127.0.0.1" || SiteChecker::mayFollow(from, to);
+    }
+
     void fetchForReal(const QUrl& url, qint64 maxSize, const FetchDone& done)
     {
         SiteChecker::fetch(url, maxSize, done);
@@ -152,6 +157,20 @@ private slots:
         QVERIFY(SiteChecker::looksParked(QUrl("https://www.hugedomains.com/x"), ""));
         QVERIFY(SiteChecker::looksParked(QUrl("https://site.com"), "<h1>This Domain is for SALE</h1>"));
         QVERIFY(!SiteChecker::looksParked(QUrl("https://site.com"), "<h1>Cars for sale</h1>"));
+    }
+
+    // An old site could otherwise use this computer to reach the router
+    void testRedirections()
+    {
+        FakeChecker checker;
+        const QUrl secure("https://old.com/"), insecure("http://old.com/");
+        QVERIFY(checker.mayFollow(secure, QUrl("https://www.new.com/")));
+        QVERIFY(checker.mayFollow(insecure, QUrl("http://new.com/")));
+        QVERIFY(!checker.mayFollow(secure, QUrl("http://new.com/")));
+        for (const auto* url : {"http://192.168.0.1/reboot", "https://10.0.0.1/", "http://router/", "http://localhost/",
+                                "file:///etc/passwd", "http://[::1]/", "http://nas.local/"}) {
+            QVERIFY2(!checker.mayFollow(insecure, QUrl(url)), url);
+        }
     }
 
     void testVerdicts()
@@ -266,7 +285,11 @@ private slots:
             connect(socket, &QTcpSocket::readyRead, socket, [&received, socket] {
                 const auto request = socket->readAll();
                 received += request;
-                if (request.startsWith("GET /start")) {
+                if (request.startsWith("GET /router")) {
+                    socket->write("HTTP/1.1 302 Found\r\nLocation: http://192.168.0.1/reboot\r\n"
+                                  "Connection: close\r\nContent-Length: 0\r\n\r\n");
+                    socket->disconnectFromHost();
+                } else if (request.startsWith("GET /start")) {
                     socket->write("HTTP/1.1 302 Found\r\nSet-Cookie: id=1\r\nLocation: /end\r\nContent-Length: 0\r\n\r\n");
                 } else {
                     socket->write("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n" + QByteArray(300000, 'x'));
@@ -288,6 +311,16 @@ private slots:
         QCOMPARE(answer.body.size(), 1000);
         QVERIFY(!received.contains("Cookie"));
         QVERIFY(!received.contains("Referer"));
+
+        // Not followed, but there is a site
+        done = false;
+        checker.fetchForReal(QUrl(base + "/router"), 1000, [&](const auto& a) {
+            answer = a;
+            done = true;
+        });
+        QTRY_VERIFY(done);
+        QCOMPARE(answer.status, 302);
+        QCOMPARE(answer.url, QUrl(base + "/router"));
 
         // Nobody there
         const auto port = server.serverPort();

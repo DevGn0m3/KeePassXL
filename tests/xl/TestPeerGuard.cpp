@@ -217,6 +217,11 @@ private slots:
         QVERIFY(tryConnect(newGuard().data(), replaced));
         QCOMPARE(questions, 4);
 
+        // Forgetting them also ends what was allowed until then
+        PeerGuard::forgetAllowedPeers();
+        QVERIFY(tryConnect(guard.data(), replaced));
+        QCOMPARE(questions, 5);
+
         // Interpreters and unidentified programs are asked about on every connection
         for (auto peer : {unknownProgram(), PeerIdentity()}) {
             peer.supported = true;

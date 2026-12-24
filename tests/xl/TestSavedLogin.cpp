@@ -79,6 +79,28 @@ private slots:
         QCOMPARE(find("https://accounts.site.com").status, SavedLogin::Saved);
     }
 
+    // An address where anybody in the network could get the password
+    void testInsecureSite()
+    {
+        const auto found = find("http://accounts.site.com");
+        QCOMPARE(found.status, SavedLogin::Elsewhere);
+        QVERIFY(!found.canAddSite("http://accounts.site.com"));
+        QVERIFY(found.canAddSite("https://accounts.site.com"));
+        QVERIFY(!find("https://mail.site.com").canAddSite("https://mail.site.com"));
+        m_entry->setUrl("http://mail.site.com");
+        QVERIFY(find("http://accounts.site.com").canAddSite("http://accounts.site.com"));
+    }
+
+    // Nobody can try passwords by asking whether they are stored
+    void testLimit()
+    {
+        for (int i = 0; i < SavedLogin::MaxMisses; ++i) {
+            QVERIFY(SavedLogin::mayAsk());
+            SavedLogin::countMiss();
+        }
+        QVERIFY(!SavedLogin::mayAsk());
+    }
+
     void testApp()
     {
         m_entry->setUrl("android://x==@com.site.app/");

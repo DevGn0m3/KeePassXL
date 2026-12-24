@@ -242,6 +242,7 @@ for (const file of readdirSync(join(target, 'icons'))) {
         run('rsvg-convert', ['-w', size, '-h', size, icon, '-o', join(target, 'icons', file)]);
     }
 }
+copyFileSync(icon, join(target, 'icons/keepassxc.svg')); // Firefox, and the banner in both
 copyFileSync(join(source, 'LICENSE'), join(target, 'LICENSE'));
 writeFileSync(join(target, 'SOURCE.txt'), `KeePassXL-Browser ${version}
 Based on KeePassXC-Browser by the KeePassXC Team, GPL-3.0
@@ -260,7 +261,15 @@ for (const browser of ['chromium', 'firefox']) {
     delete manifest.version_name;
     (manifest.action ?? manifest.browser_action).default_title = 'KeePassXL-Browser';
     if (browser === 'firefox') {
-        (manifest.browser_specific_settings ?? manifest.applications).gecko.id = FIREFOX_ID;
+        delete manifest.applications;
+        manifest.browser_specific_settings = {
+            gecko: {
+                id: FIREFOX_ID,
+                strict_min_version: '140.0', // the first one that shows the next part when installing
+                // Only to KeePassXL, in the same computer, but Mozilla counts other programs too
+                data_collection_permissions: { required: ['authenticationInfo', 'browsingActivity'] },
+            },
+        };
         const scripts = manifest.background.scripts;
         scripts.splice(scripts.indexOf('background/nacl-util.min.js') + 1, 0, 'background/hybrid.js');
     } else {

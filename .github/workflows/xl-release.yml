@@ -23,7 +23,7 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       new: ${{ steps.version.outputs.new }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - id: version
@@ -50,7 +50,7 @@ jobs:
       BOTAN: 3.9.0
       BOTAN_COMMIT: 07e1cfe0a06b224bbb37ad534736924931184246
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Install dependencies
@@ -60,7 +60,7 @@ jobs:
             qt6-l10n-tools qt6-svg-dev qt6-wayland qt6-wayland-dev libminizip-dev libpcsclite-dev libusb-1.0-0-dev \
             libqrencode-dev libreadline-dev zlib1g-dev libxi-dev libxtst-dev libxkbcommon-dev libkeyutils-dev \
             libgl-dev xvfb xclip dbus file
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/botan
           key: botan-${{ env.BOTAN_COMMIT }}
@@ -94,7 +94,7 @@ jobs:
           app=$(ls packages/*.AppImage)
           "$app" cli template '[Word:quechua] [Word:latin]'
           timeout 15 xvfb-run -a "$app" && exit 1 || [ $? = 124 ]
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: linux
           path: packages/*
@@ -107,10 +107,10 @@ jobs:
       run:
         working-directory: browser-extension
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       - run: |
@@ -118,13 +118,60 @@ jobs:
           npm ci
           npm run build
           npm test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: extension
           path: browser-extension/dist/*.zip
 
+  # Only with the secrets AMO_ISSUER and AMO_SECRET, from https://addons.mozilla.org/developers/addon/api/key/
+  # In a job of its own, so that nothing else that runs here can read them.
+  firefox:
+    needs: [check, extension]
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    environment: release # its settings can ask for an approval, which also holds back the publication
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: extension
+          path: files
+      - name: Have it signed by Mozilla
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WEB_EXT_API_KEY: ${{ secrets.AMO_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_SECRET }}
+        run: |
+          mkdir signed
+          name=$(basename files/*-firefox.zip .zip)
+          # Mozilla signs each version once, so use the same file if it was already published
+          for release in $(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name'); do
+            gh release download "$release" --pattern "$name.xpi" --dir signed 2>/dev/null && exit
+          done
+          if [ -z "$WEB_EXT_API_KEY" ]; then
+            echo "::notice::There are no keys from Mozilla, so the extension for Firefox isn't signed"
+            exit
+          fi
+          (cd browser-extension/sign && npm ci --ignore-scripts >/dev/null)
+          unzip -q "files/$name.zip" -d extension
+          git archive -o source.zip HEAD browser-extension share/icons/application/scalable/apps/keepassxc.svg
+          browser-extension/sign/node_modules/.bin/web-ext sign --channel unlisted --source-dir extension \
+            --artifacts-dir signed --upload-source-code source.zip
+          mv signed/*.xpi "signed/$name.xpi"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: signed
+          path: signed/*.xpi
+          if-no-files-found: ignore
+
   publish:
-    needs: [check, windows, linux, extension]
+    needs: [check, windows, linux, extension, firefox]
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
     permissions:
@@ -134,10 +181,10 @@ jobs:
     env:
       VERSION: ${{ needs.check.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: files
           merge-multiple: true
@@ -145,7 +192,7 @@ jobs:
         run: cd files && ls -la && sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt
       # Lets anyone check that these files were built here, from this commit:
       #   gh attestation verify <file> --repo DevGn0m3/KeePassXL
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
           subject-path: files/*
       - name: Publish
