@@ -322,6 +322,15 @@ QStringList TemplateGenerator::availableWordLists()
     return names;
 }
 
+QStringList TemplateGenerator::wordListPaths()
+{
+    QStringList paths;
+    for (const auto& name : availableWordLists()) {
+        paths << resolveWordList(name);
+    }
+    return paths;
+}
+
 // Only matches names of existing files, so a template can't point elsewhere
 QString TemplateGenerator::resolveWordList(const QString& name)
 {

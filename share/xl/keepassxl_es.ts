@@ -433,6 +433,33 @@ También se puede hacer después desde los informes.</translation>
     </message>
 </context>
 <context>
+    <name>MasterPassword</name>
+    <message>
+        <source>"%1": a name or word many people use</source>
+        <translation>«%1»: un nombre o una palabra que usa mucha gente</translation>
+    </message>
+    <message>
+        <source>"%1": a year</source>
+        <translation>«%1»: un año</translation>
+    </message>
+    <message>
+        <source>"%1": a date</source>
+        <translation>«%1»: una fecha</translation>
+    </message>
+    <message>
+        <source>"%1": in a row on the keyboard or the alphabet</source>
+        <translation>«%1»: seguidas en el teclado o el abecedario</translation>
+    </message>
+    <message>
+        <source>"%1": repeated</source>
+        <translation>«%1»: repetición</translation>
+    </message>
+    <message>
+        <source>"%1": a word with letters changed, which is tried too</source>
+        <translation>«%1»: una palabra con letras cambiadas, que también se prueba</translation>
+    </message>
+</context>
+<context>
     <name>PeerGuard</name>
     <message>
         <source>KeePassXL - Browser connection</source>
@@ -501,6 +528,281 @@ También se puede hacer después desde los informes.</translation>
     <message>
         <source>The official KeePassXC-Browser extension can only talk to one of the two programs</source>
         <translation>La extensión oficial KeePassXC-Browser solo puede comunicarse con uno de los dos programas</translation>
+    </message>
+</context>
+<context>
+    <name>ProtectionWidget</name>
+    <message>
+        <source>more than a billion years</source>
+        <translation>más de mil millones de años</translation>
+    </message>
+    <message>
+        <source>%1 years</source>
+        <translation>%1 años</translation>
+    </message>
+    <message>
+        <source>%1 days</source>
+        <translation>%1 días</translation>
+    </message>
+    <message>
+        <source>less than two days</source>
+        <translation>menos de dos días</translation>
+    </message>
+    <message>
+        <source>What happens if someone gets a copy of this file, with an ordinary or a quantum computer, or with an AI that guesses passwords.</source>
+        <translation>Qué pasa si alguien consigue una copia de este archivo, con una computadora común o cuántica, o con una IA que adivina contraseñas.</translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation>Comprobar</translation>
+    </message>
+    <message>
+        <source>Computers and Android (%1)</source>
+        <translation>Computadoras y Android (%1)</translation>
+    </message>
+    <message>
+        <source>Also iPhone and iPad (%1)</source>
+        <translation>También iPhone y iPad (%1)</translation>
+    </message>
+    <message>
+        <source>Only computers (%1)</source>
+        <translation>Solo computadoras (%1)</translation>
+    </message>
+    <message>
+        <source>Memory that each attempt will need. Every device has to be able to use that much to open the database.</source>
+        <translation>Memoria que necesitará cada intento. Todos los dispositivos tienen que poder usar esa cantidad para abrir la base de datos.</translation>
+    </message>
+    <message>
+        <source>Strengthen…</source>
+        <translation>Reforzar…</translation>
+    </message>
+    <message>
+        <source>Change the password or add a key file…</source>
+        <translation>Cambiar la contraseña o agregar un archivo de clave…</translation>
+    </message>
+    <message>
+        <source>I open it on:</source>
+        <translation>La abro en:</translation>
+    </message>
+    <message>
+        <source>Encryption: %1</source>
+        <translation>Cifrado: %1</translation>
+    </message>
+    <message>
+        <source>Nobody can break it by force, and neither can an AI. An ideal quantum computer would still need 2^128 steps, which is out of reach.</source>
+        <translation>Nadie puede romperlo por fuerza bruta, y una IA tampoco. Una computadora cuántica ideal necesitaría 2^128 pasos, que siguen fuera de alcance.</translation>
+    </message>
+    <message>
+        <source>Second factor: hardware key</source>
+        <translation>Segundo factor: llave física</translation>
+    </message>
+    <message>
+        <source>Second factor: key file</source>
+        <translation>Segundo factor: archivo de clave</translation>
+    </message>
+    <message>
+        <source>Without it, guessing the password isn't enough.</source>
+        <translation>Sin ella, no alcanza con adivinar la contraseña.</translation>
+    </message>
+    <message>
+        <source>Without it, guessing the password isn't enough. Don't keep it next to the database, or in the same cloud.</source>
+        <translation>Sin él, no alcanza con adivinar la contraseña. No lo guardes junto a la base de datos ni en la misma nube.</translation>
+    </message>
+    <message>
+        <source>Second factor: none</source>
+        <translation>Segundo factor: ninguno</translation>
+    </message>
+    <message>
+        <source>With a key file or a YubiKey, someone with a copy of the database can't open it even if they guess the password. If you lose it, neither can you: keep a copy apart.</source>
+        <translation>Con un archivo de clave o una YubiKey, quien tenga una copia de la base de datos no puede abrirla aunque adivine la contraseña. Si lo pierdes, tú tampoco: guarda una copia aparte.</translation>
+    </message>
+    <message>
+        <source>Master password: not checked</source>
+        <translation>Contraseña maestra: sin comprobar</translation>
+    </message>
+    <message>
+        <source>This is where AI helps an attacker: it learns how people choose passwords. KeePassXL doesn't keep yours, so write it to check it. It doesn't leave this computer.</source>
+        <translation>Aquí es donde la IA ayuda a un atacante: aprende cómo elige contraseñas la gente. KeePassXL no guarda la tuya, así que escríbela para comprobarla. No sale de esta computadora.</translation>
+    </message>
+    <message>
+        <source>Master password: none</source>
+        <translation>Contraseña maestra: ninguna</translation>
+    </message>
+    <message>
+        <source>Whoever has the file and the second factor can open it.</source>
+        <translation>Quien tenga el archivo y el segundo factor puede abrirla.</translation>
+    </message>
+    <message>
+        <source>Each attempt takes %1 ms on this computer.</source>
+        <translation>Cada intento tarda %1 ms en esta computadora.</translation>
+    </message>
+    <message>
+        <source>Measuring how long each attempt takes…</source>
+        <translation>Midiendo cuánto tarda cada intento…</translation>
+    </message>
+    <message>
+        <source>Cost of each attempt: low (%1)</source>
+        <translation>Costo de cada intento: bajo (%1)</translation>
+    </message>
+    <message>
+        <source>It needs no memory, so a graphics card can make a great many attempts at once. Strengthen it.</source>
+        <translation>No necesita memoria, así que una placa de video puede hacer muchísimos intentos a la vez. Conviene reforzarla.</translation>
+    </message>
+    <message>
+        <source>%1, %2 rounds</source>
+        <translation>%1, %2 rondas</translation>
+    </message>
+    <message>
+        <source>Cost of each attempt: low (%1, %2)</source>
+        <translation>Costo de cada intento: bajo (%1, %2)</translation>
+    </message>
+    <message>
+        <source>It needs little memory. Strengthen it.</source>
+        <translation>Necesita poca memoria. Conviene reforzarla.</translation>
+    </message>
+    <message>
+        <source>Cost of each attempt: medium (%1, %2)</source>
+        <translation>Costo de cada intento: medio (%1, %2)</translation>
+    </message>
+    <message>
+        <source>The memory it needs slows down graphics cards. It can be more, unless you use it on an iPhone or iPad.</source>
+        <translation>La memoria que necesita frena a las placas de video. Puede ser más, salvo que la uses en un iPhone o iPad.</translation>
+    </message>
+    <message>
+        <source>Cost of each attempt: high (%1, %2)</source>
+        <translation>Costo de cada intento: alto (%1, %2)</translation>
+    </message>
+    <message>
+        <source>The memory it needs leaves graphics cards without most of their advantage.</source>
+        <translation>La memoria que necesita les quita a las placas de video la mayor parte de su ventaja.</translation>
+    </message>
+    <message>
+        <source>That isn't the password of this database.</source>
+        <translation>Esa no es la contraseña de esta base de datos.</translation>
+    </message>
+    <message>
+        <source>At most %1 bits. An ideal quantum attack would leave %2.</source>
+        <translation>Como mucho, %1 bits. Un ataque cuántico ideal dejaría %2.</translation>
+    </message>
+    <message>
+        <source>With %1 computers like this one, it would take %2 on average.</source>
+        <translation>Con %1 computadoras como esta, llevaría en promedio %2.</translation>
+    </message>
+    <message>
+        <source>It has pieces that are guessed first:</source>
+        <translation>Tiene partes que se prueban primero:</translation>
+    </message>
+    <message>
+        <source>If you made it up yourself, it is worth less than that: only what was chosen at random can be measured.</source>
+        <translation>Si la inventaste tú, vale menos que eso: solo se puede medir lo que se eligió al azar.</translation>
+    </message>
+    <message>
+        <source>Master password: strong</source>
+        <translation>Contraseña maestra: fuerte</translation>
+    </message>
+    <message>
+        <source>Master password: can be better</source>
+        <translation>Contraseña maestra: puede mejorar</translation>
+    </message>
+    <message>
+        <source>Master password: weak</source>
+        <translation>Contraseña maestra: débil</translation>
+    </message>
+    <message>
+        <source>Each attempt at guessing the password will need up to %1 of memory. The database stays compatible with KeePass, KeePassXC and other programs that open KDBX 4, but the devices where you use it need that much memory.
+
+The file is saved now, and a copy of the previous one is made first. Try it on your phone before deleting that copy.</source>
+        <translation>Cada intento de adivinar la contraseña necesitará hasta %1 de memoria. La base de datos sigue siendo compatible con KeePass, KeePassXC y otros programas que abren KDBX 4, pero los dispositivos donde la uses necesitan esa memoria.
+
+El archivo se guarda ahora, y antes se hace una copia del anterior. Pruébala en tu teléfono antes de borrar esa copia.</translation>
+    </message>
+    <message>
+        <source>Your hardware key may ask you to touch it.</source>
+        <translation>Es posible que tengas que tocar tu llave física.</translation>
+    </message>
+    <message>
+        <source>Strengthen</source>
+        <translation>Reforzar</translation>
+    </message>
+    <message>
+        <source>Nothing changed: it already is at least that strong on this computer.</source>
+        <translation>No cambió nada: ya es al menos así de fuerte en esta computadora.</translation>
+    </message>
+    <message>
+        <source>Nothing changed, because %1 could not be written.</source>
+        <translation>No cambió nada, porque no se pudo escribir %1.</translation>
+    </message>
+    <message>
+        <source>Nothing changed: the new key could not be calculated.</source>
+        <translation>No cambió nada: no se pudo calcular la nueva clave.</translation>
+    </message>
+    <message>
+        <source>The database was strengthened, but it isn't saved yet.</source>
+        <translation>La base de datos se reforzó, pero todavía no se guardó.</translation>
+    </message>
+    <message>
+        <source>The new file could not be opened (%1), so the previous protection was restored.</source>
+        <translation>No se pudo abrir el archivo nuevo (%1), así que se volvió a la protección anterior.</translation>
+    </message>
+    <message>
+        <source>Done. The new file was opened again to check it.</source>
+        <translation>Listo. El archivo nuevo se volvió a abrir para comprobarlo.</translation>
+    </message>
+    <message>
+        <source>Done.</source>
+        <translation>Listo.</translation>
+    </message>
+    <message>
+        <source>Copy of the previous file: %1</source>
+        <translation>Copia del archivo anterior: %1</translation>
+    </message>
+    <message>
+        <source>That copy, and any other old one, keeps the previous protection. When everything works, delete them, also from the cloud.</source>
+        <translation>Esa copia, y cualquier otra vieja, mantiene la protección anterior. Cuando todo funcione, bórralas, también de la nube.</translation>
+    </message>
+    <message>
+        <source>Random passphrase</source>
+        <translation>Frase de contraseña al azar</translation>
+    </message>
+    <message>
+        <source>Generate a passphrase with words chosen at random?</source>
+        <translation>¿Generar una frase con palabras elegidas al azar?</translation>
+    </message>
+    <message>
+        <source>This is your new passphrase:
+
+%1
+
+Write it on paper and keep it in a safe place until you know it by heart. Nobody can recover it. It isn't in use until you accept.</source>
+        <translation>Esta es tu nueva frase de contraseña:
+
+%1
+
+Escríbela en papel y guárdala en un lugar seguro hasta que la sepas de memoria. Nadie puede recuperarla. No se usa hasta que aceptes.</translation>
+    </message>
+    <message>
+        <source>Master password</source>
+        <translation>Contraseña maestra</translation>
+    </message>
+    <message>
+        <source>This password looks invented by a person, and programs that use AI guess those first.</source>
+        <translation>Esta contraseña parece inventada por una persona, y los programas que usan IA prueban esas primero.</translation>
+    </message>
+    <message>
+        <source>It is worth at most %1 bits, and %2 are recommended. Words chosen at random are safer, and easier to remember than they look.</source>
+        <translation>Vale como mucho %1 bits, y se recomiendan %2. Las palabras elegidas al azar son más seguras, y más fáciles de recordar de lo que parecen.</translation>
+    </message>
+    <message>
+        <source>Generate a passphrase</source>
+        <translation>Generar una frase</translation>
+    </message>
+    <message>
+        <source>Use mine</source>
+        <translation>Usar la mía</translation>
+    </message>
+    <message>
+        <source>Protection</source>
+        <translation>Protección</translation>
     </message>
 </context>
 <context>

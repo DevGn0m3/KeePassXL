@@ -28,6 +28,7 @@
 #include "keys/FileKey.h"
 #include "keys/PasswordKey.h"
 #include "quickunlock/QuickUnlockInterface.h"
+#include "xl/ProtectionPage.h" // KPXL-HOOK
 
 #include <QLayout>
 #include <QPushButton>
@@ -191,8 +192,11 @@ bool DatabaseSettingsWidgetDatabaseKey::saveSettings()
                                     MessageBox::Cancel);
 
             if (dialogResult == MessageBox::Cancel) {
+                ProtectionWidget::offerPassphrase(m_passwordEditWidget); // KPXL-HOOK
                 return false;
             }
+        } else if (!ProtectionWidget::acceptMasterPassword(m_passwordEditWidget)) { // KPXL-HOOK
+            return false;
         }
     }
 

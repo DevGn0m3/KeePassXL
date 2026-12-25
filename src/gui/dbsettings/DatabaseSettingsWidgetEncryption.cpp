@@ -26,6 +26,7 @@
 #include "format/KeePass2.h"
 #include "format/KeePass2Writer.h"
 #include "gui/MessageBox.h"
+#include "xl/StrongKdf.h" // KPXL-HOOK
 
 #include <QPushButton>
 
@@ -105,11 +106,11 @@ void DatabaseSettingsWidgetEncryption::initialize()
     // Check for uninitialized database parameters and set initial values accordingly
     if (!m_db->key()) {
         m_db->setKey(QSharedPointer<CompositeKey>::create(), true, false, false);
-        m_db->setKdf(KeePass2::uuidToKdf(KeePass2::KDF_ARGON2D));
+        m_db->setKdf(StrongKdf::create()); // KPXL-HOOK
         m_db->setCipher(KeePass2::CIPHER_AES256);
         isNewDatabase = true;
     } else if (!m_db->kdf()) {
-        m_db->setKdf(KeePass2::uuidToKdf(KeePass2::KDF_ARGON2D));
+        m_db->setKdf(StrongKdf::create()); // KPXL-HOOK
         isNewDatabase = true;
     }
 

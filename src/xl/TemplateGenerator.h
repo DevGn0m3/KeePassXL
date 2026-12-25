@@ -79,6 +79,7 @@ public:
 
     // Names usable in [Word:...], user lists first
     static QStringList availableWordLists();
+    static QStringList wordListPaths();
     static QStringList loadWordList(const QString& path);
 
 private:

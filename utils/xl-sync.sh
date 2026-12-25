@@ -49,6 +49,7 @@ HOOKS=(
     src/browser/NativeMessageInstaller.h:1
     src/cli/CMakeLists.txt:2
     src/cli/Command.cpp:2
+    src/cli/DatabaseCreate.cpp:2
     src/cli/keepassxc-cli.cpp:3
     src/core/Config.cpp:5
     src/core/Config.h:1
@@ -75,9 +76,11 @@ HOOKS=(
     src/gui/TotpSetupDialog.cpp:1
     src/gui/UpdateCheckDialog.cpp:1
     src/gui/WelcomeWidget.cpp:1
+    src/gui/dbsettings/DatabaseSettingsWidgetDatabaseKey.cpp:3
+    src/gui/dbsettings/DatabaseSettingsWidgetEncryption.cpp:3
     src/gui/entry/EntryAttachmentsModel.cpp:1
     src/gui/osutils/nixutils/NixUtils.cpp:1
-    src/gui/reports/ReportsDialog.cpp:4
+    src/gui/reports/ReportsDialog.cpp:6
     src/gui/styles/base/BaseStyle.cpp:14
     src/keys/CompositeKey.cpp:4
     src/keys/FileKey.cpp:6
@@ -91,6 +94,7 @@ HOOKS=(
     tests/CMakeLists.txt:1
     tests/TestCli.cpp:2
     tests/TestDatabase.cpp:1
+    tests/gui/TestGui.cpp:1
 )
 
 check_hooks() {

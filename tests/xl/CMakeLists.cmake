@@ -7,6 +7,8 @@ add_unit_test(NAME testxlimporter SOURCES xl/TestWordListImporter.cpp LIBS tests
 set_tests_properties(testxlimporter PROPERTIES ENVIRONMENT "LANG=en_US.UTF-8;QT_QPA_PLATFORM=offscreen")
 add_unit_test(NAME testxlduplicates SOURCES xl/TestDuplicates.cpp LIBS testsupport ${TEST_LIBRARIES})
 set_tests_properties(testxlduplicates PROPERTIES ENVIRONMENT "LANG=en_US.UTF-8;QT_QPA_PLATFORM=offscreen")
+add_unit_test(NAME testxlprotection SOURCES xl/TestProtection.cpp LIBS testsupport ${TEST_LIBRARIES})
+set_tests_properties(testxlprotection PROPERTIES ENVIRONMENT "LANG=en_US.UTF-8;QT_QPA_PLATFORM=offscreen")
 add_unit_test(NAME testxldesign SOURCES xl/TestDesign.cpp LIBS testsupport ${TEST_LIBRARIES})
 set_tests_properties(testxldesign PROPERTIES ENVIRONMENT "LANG=en_US.UTF-8;QT_QPA_PLATFORM=offscreen")
 if(KPXC_FEATURE_NETWORK)

@@ -7,7 +7,9 @@ list(APPEND core_SOURCES
         xl/MaskedAttributes.cpp
         xl/MaskedKey.cpp
         xl/MaskedText.cpp
+        xl/MasterPassword.cpp
         xl/ScrubbingFree.cpp
+        xl/StrongKdf.cpp
         xl/TemplateGenerator.cpp
         xl/WordListImporter.cpp)
 list(APPEND gui_SOURCES
@@ -18,6 +20,7 @@ list(APPEND gui_SOURCES
         xl/DuplicatesPage.cpp
         xl/ImportWordListDialog.cpp
         xl/ModernStyle.cpp
+        xl/ProtectionPage.cpp
         xl/xl.qrc
         xl/TemplateGeneratorPage.cpp)
 if(KPXC_FEATURE_NETWORK)

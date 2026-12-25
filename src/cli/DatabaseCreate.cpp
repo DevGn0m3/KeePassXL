@@ -20,6 +20,7 @@
 #include "Utils.h"
 #include "core/Global.h"
 #include "keys/FileKey.h"
+#include "xl/StrongKdf.h" // KPXL-HOOK
 
 #include <QCommandLineParser>
 #include <QFileInfo>
@@ -117,6 +118,7 @@ QSharedPointer<Database> DatabaseCreate::initializeDatabaseFromOptions(const QSh
     }
 
     auto db = QSharedPointer<Database>::create();
+    db->setKdf(StrongKdf::create()); // KPXL-HOOK
     db->setKey(key);
 
     if (decryptionTime != 0) {

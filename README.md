@@ -36,7 +36,7 @@ A large enough quantum computer would break the public-key cryptography used tod
 |---|---|---|
 | Channel between KeePassXL and KeePassXL-Browser | X25519 **and** ML-KEM-1024 ([FIPS 203](https://csrc.nist.gov/pubs/fips/203/final)), combined with HKDF-SHA-256 | Both would have to be broken. Without the post-quantum part, the extension refuses to connect |
 | Database file (`.kdbx`) | AES-256, Twofish or ChaCha20, with 256-bit keys | It uses no public-key cryptography. The best known attack, Grover's, leaves 128 bits |
-| Master password | Argon2 or AES-KDF, as in KeePassXC | It depends on how strong it is. The [template generator](#-the-evolution-intelligent-passphrases) shows the bits left after an ideal quantum attack |
+| Master password | Argon2id with 256 MiB in new databases, and a [report to strengthen the old ones](#protection-of-the-database) | It depends on how strong it is. The [template generator](#-the-evolution-intelligent-passphrases) shows the bits left after an ideal quantum attack |
 
 **What it doesn't cover:**
 * The official KeePassXC-Browser extension, which keeps its usual encryption (X25519).
@@ -65,6 +65,15 @@ In the password generator's **Template** tab (or `keepassxl-cli template`), you 
 * **Any other language:** **Import dictionary…** turns a Hunspell dictionary, a table or a plain text, such as a digitized book, into a wordlist. It can reduce words to a-z so that you can type them on any keyboard.
 * **Honest entropy audit:** only random choices count. The template itself is assumed to be known to the attacker, and words that could run together are discounted.
 * **Quantum reference:** the audit also shows the ideal Grover attack, which halves the bits.
+
+### Protection of the database
+AI doesn't break encryption, but it is good at guessing passwords, because it learns how people make them. **Reports → Protection** shows how the file would resist someone who has a copy of it, and what to improve:
+
+* **Cost of each attempt:** **Strengthen** changes the database to Argon2id with more memory, which is what slows down graphics cards. It makes a copy of the file first, and opens the new one to check it. It is still standard KDBX 4, for KeePass, KeePassXC and the apps for phones, as long as they have that memory: 64 MiB, 256 MiB or 1 GiB, as you choose.
+* **Master password:** write it, and KeePassXL looks for names, dates, words of any of its lists, changed letters ("C0ntr4s3ña") and keyboard rows. It isn't kept, and it doesn't leave your computer.
+* **Second factor:** whether there is a key file or a hardware key.
+* When you choose a master password that looks invented, it offers a random passphrase instead.
+* **Limits:** a sentence of common words that you made up gets more bits than it deserves. The copies made before strengthening keep the previous protection, so delete them when everything works.
 
 ### Keys in memory
 * The master password hash, key file and database key are stored XORed with a random mask that changes on every use. Both parts are kept in separate locked allocations.

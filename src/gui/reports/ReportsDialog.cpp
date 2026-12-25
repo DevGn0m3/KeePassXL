@@ -32,6 +32,7 @@
 
 #include "core/Global.h"
 #include "xl/DuplicatesPage.h" // KPXL-HOOK
+#include "xl/ProtectionPage.h" // KPXL-HOOK
 #ifdef KPXC_FEATURE_NETWORK // KPXL-HOOK
 #include "xl/SitesPage.h"
 #endif
@@ -75,6 +76,7 @@ ReportsDialog::ReportsDialog(QWidget* parent)
 
     connect(m_ui->buttonBox, SIGNAL(rejected()), SLOT(reject()));
     addPage(m_statPage);
+    ProtectionPage::addTo(this); // KPXL-HOOK
     addPage(m_healthPage);
     DuplicatesPage::addTo(this); // KPXL-HOOK
 #ifdef KPXC_FEATURE_BROWSER

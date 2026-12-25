@@ -2,6 +2,32 @@
 
 The first section whose title is the version in `utils/xl-version` becomes the text of the release.
 
+## 1.0.0-beta6
+
+Based on KeePassXC 2.8.0. **It is a beta: keep a backup of your database.**
+
+**New**
+- **Reports → Protection** shows how the database would resist an ordinary computer, a quantum one and an AI that guesses passwords.
+- **Strengthen** changes an existing database to Argon2id with 64 MiB, 256 MiB or 1 GiB. It makes a copy first, and opens the result to check it. The file is still standard KDBX 4.
+- It checks the master password: names, dates, changed letters and words in the languages of all the word lists, not only English.
+- When a new master password looks invented by a person, it offers a random passphrase.
+- New databases use Argon2id with 256 MiB, or less if the computer is slow. `keepassxl-cli db-create` used AES-KDF, which is much weaker, and now uses it too.
+
+**Before strengthening:** AutoFill on iPhone and iPad may not be able to open databases that need more than 64 MiB. Choose that option if you use them.
+
+The extension is the same as in beta4.
+
+**Which file**
+- `windows-x64-setup.exe`: installer for Windows 10 and 11
+- `windows-x64-portable.zip`: Windows, without installing
+- `linux-x86_64.AppImage`: Linux with glibc 2.39 or later (Kali, Ubuntu 24.04, Fedora 40)
+- `KeePassXL-Browser`: the extension, for Chromium and for Firefox. Update it together with the app.
+
+**Known limits**
+- The files have no commercial signature, so Windows may show a warning.
+- In Firefox, if there is no `xpi` file here, the extension can only be loaded temporarily.
+- There is no macOS version.
+
 ## 1.0.0-beta5
 
 Based on KeePassXC 2.8.0. **It is a beta: keep a backup of your database.**

@@ -34,7 +34,7 @@ Una computadora cuántica lo bastante grande rompería la criptografía de clave
 |---|---|---|
 | Canal entre KeePassXL y KeePassXL-Browser | X25519 **y** ML-KEM-1024 ([FIPS 203](https://csrc.nist.gov/pubs/fips/203/final)), combinados con HKDF-SHA-256 | Habría que romper los dos. Sin la parte poscuántica, la extensión no se conecta |
 | Archivo de la base de datos (`.kdbx`) | AES-256, Twofish o ChaCha20, con claves de 256 bits | No usa criptografía de clave pública. El mejor ataque conocido, el de Grover, deja 128 bits |
-| Contraseña maestra | Argon2 o AES-KDF, como en KeePassXC | Depende de lo fuerte que sea. El [generador con plantillas](#-la-evolución-frases-de-contraseña-inteligentes) muestra los bits que quedan tras un ataque cuántico ideal |
+| Contraseña maestra | Argon2id con 256 MiB en las bases nuevas, y un [informe para reforzar las anteriores](#protección-de-la-base-de-datos) | Depende de lo fuerte que sea. El [generador con plantillas](#-la-evolución-frases-de-contraseña-inteligentes) muestra los bits que quedan tras un ataque cuántico ideal |
 
 **Qué no cubre:**
 * La extensión oficial KeePassXC-Browser, que mantiene su cifrado habitual (X25519).
@@ -63,6 +63,15 @@ En la pestaña **Plantilla** del generador de contraseñas (o con `keepassxl-cli
 * **Cualquier otro idioma:** **Importar diccionario…** convierte un diccionario de Hunspell, una tabla o un texto plano, como un libro digitalizado, en una lista de palabras. Puede reducirlas a las letras a-z, para escribirlas en cualquier teclado.
 * **Cálculo honesto de la entropía:** solo cuentan las elecciones al azar. Se supone que el atacante conoce la plantilla, y se descuentan las palabras que podrían quedar pegadas.
 * **Referencia cuántica:** el cálculo muestra también el ataque ideal de Grover, que reduce los bits a la mitad.
+
+### Protección de la base de datos
+La IA no rompe el cifrado, pero es buena para adivinar contraseñas, porque aprende cómo las inventa la gente. **Informes → Protección** muestra cómo resistiría el archivo ante alguien que tenga una copia, y qué mejorar:
+
+* **Costo de cada intento:** **Reforzar** pasa la base de datos a Argon2id con más memoria, que es lo que frena a las placas de video. Antes hace una copia del archivo, y después abre el nuevo para comprobarlo. Sigue siendo KDBX 4 estándar, para KeePass, KeePassXC y las apps de teléfonos, siempre que tengan esa memoria: 64 MiB, 256 MiB o 1 GiB, a elección.
+* **Contraseña maestra:** la escribes, y KeePassXL busca nombres, fechas, palabras de cualquiera de sus listas, letras cambiadas («C0ntr4s3ña») y filas del teclado. No la guarda ni sale de tu computadora.
+* **Segundo factor:** si hay un archivo de clave o una llave física.
+* Cuando eliges una contraseña maestra que parece inventada, ofrece en su lugar una frase al azar.
+* **Límites:** una oración de palabras comunes que inventaste recibe más bits de los que merece. Las copias hechas antes de reforzar mantienen la protección anterior, así que conviene borrarlas cuando todo funcione.
 
 ### Claves en memoria
 * El hash de la contraseña maestra, el archivo de clave y la clave de la base de datos se guardan combinados (XOR) con una máscara al azar que cambia en cada uso. Las dos partes están en zonas de memoria separadas y bloqueadas.
