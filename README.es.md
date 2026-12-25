@@ -71,6 +71,7 @@ La IA no rompe el cifrado, pero es buena para adivinar contraseñas, porque apre
 * **Contraseña maestra:** la escribes, y KeePassXL busca nombres, fechas, palabras de cualquiera de sus listas, letras cambiadas («C0ntr4s3ña») y filas del teclado. No la guarda ni sale de tu computadora.
 * **Segundo factor:** si hay un archivo de clave o una llave física.
 * Cuando eliges una contraseña maestra que parece inventada, ofrece en su lugar una frase al azar.
+* **Kit de emergencia:** una hoja para imprimir con los pasos para abrir la base de datos, para alguien de tu confianza o para ti. La contraseña no está en el archivo: hay renglones para escribirla a mano.
 * **Límites:** una oración de palabras comunes que inventaste recibe más bits de los que merece. Las copias hechas antes de reforzar mantienen la protección anterior, así que conviene borrarlas cuando todo funcione.
 
 ### Claves en memoria

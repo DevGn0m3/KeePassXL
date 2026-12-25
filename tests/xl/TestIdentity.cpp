@@ -15,6 +15,8 @@
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "config-keepassx-tests.h"
+
 #include "browser/BrowserSettings.h"
 #include "browser/NativeMessageInstaller.h"
 #include "core/Config.h"
@@ -34,6 +36,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLabel>
+#include <QXmlStreamReader>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
@@ -98,6 +101,38 @@ private slots:
             QVERIFY2(!text.contains("KeePassXC"), qPrintable(text));
         }
         QCOMPARE(QCoreApplication::translate("Nothing", "Not translated"), QString("Not translated"));
+    }
+
+    // KeePassXL's own texts have their translation, and those that name KeePassXC mean it
+    void testOwnTexts()
+    {
+        Translator::installTranslators("es");
+        QFile file(QStringLiteral(KEEPASSX_TEST_DATA_DIR "/../../share/xl/keepassxl_es.ts"));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QXmlStreamReader xml(&file);
+        QString context;
+        QString source;
+        int count = 0;
+        while (!xml.atEnd()) {
+            if (xml.readNext() != QXmlStreamReader::StartElement) {
+                continue;
+            }
+            if (xml.name() == QLatin1String("name")) {
+                context = xml.readElementText();
+            } else if (xml.name() == QLatin1String("source")) {
+                source = xml.readElementText();
+            } else if (xml.name() == QLatin1String("translation")) {
+                const auto translation = xml.readElementText();
+                QCOMPARE(QCoreApplication::translate(context.toUtf8(), source.toUtf8()), translation);
+                ++count;
+            }
+        }
+        QVERIFY(!xml.hasError());
+        QVERIFY(count > 200);
+
+        Translator::installTranslators("en");
+        const auto* english = "Use KeePassXL with the official extension even if KeePassXC is installed";
+        QCOMPARE(BrandTranslator().translate("PeerGuard", english, nullptr, -1), QString()); // so it stays as it is
     }
 
     // The About dialog says which post-quantum protection this build really has

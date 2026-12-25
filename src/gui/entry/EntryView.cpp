@@ -28,6 +28,7 @@
 #include <QPainter>
 #include <QShortcut>
 #include <QStyledItemDelegate>
+#include <QTimer>
 #include <QWindow>
 
 #include "gui/Icons.h"
@@ -418,7 +419,7 @@ void EntryView::fitColumnsToWindow()
 {
     header()->setSectionResizeMode(QHeaderView::Stretch);
     resetFixedColumns();
-    QCoreApplication::processEvents();
+    header()->length(); // KPXL-HOOK: applies the new sizes. Processing events could delete this view, or others
     header()->setSectionResizeMode(QHeaderView::Interactive);
     resetFixedColumns();
     emit viewStateChanged();
@@ -432,7 +433,7 @@ void EntryView::fitColumnsToContents()
 {
     header()->setSectionResizeMode(QHeaderView::ResizeToContents);
     resetFixedColumns();
-    QCoreApplication::processEvents();
+    header()->length(); // KPXL-HOOK: applies the new sizes. Processing events could delete this view, or others
     header()->setSectionResizeMode(QHeaderView::Interactive);
     resetFixedColumns();
     emit viewStateChanged();
@@ -529,7 +530,9 @@ void EntryView::showEvent(QShowEvent* event)
     // Check if header columns need to be resized to sensible defaults.
     // This is only needed if no previous view state has been loaded.
     if (m_columnsNeedRelayout) {
-        fitColumnsToWindow();
+        // KPXL-HOOK: once the window has its size. It used to process events, which could delete
+        // widgets while they were being shown
+        QTimer::singleShot(0, this, &EntryView::fitColumnsToWindow);
         m_columnsNeedRelayout = false;
     }
 }

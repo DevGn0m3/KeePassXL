@@ -59,7 +59,7 @@ jobs:
           sudo apt-get install -y ninja-build qt6-base-dev qt6-base-private-dev qt6-tools-dev qt6-tools-dev-tools \
             qt6-l10n-tools qt6-svg-dev qt6-wayland qt6-wayland-dev libminizip-dev libpcsclite-dev libusb-1.0-0-dev \
             libqrencode-dev libreadline-dev zlib1g-dev libxi-dev libxtst-dev libxkbcommon-dev libkeyutils-dev \
-            libgl-dev xvfb xclip dbus file
+            libgl-dev xvfb xclip dbus file librsvg2-bin xdotool openbox imagemagick
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/botan
@@ -83,6 +83,20 @@ jobs:
         env:
           LD_LIBRARY_PATH: /home/runner/botan/lib
         run: xvfb-run -a dbus-run-session -- ctest --test-dir build --output-on-failure
+      # The extension in a real Chrome, connected to this build
+      - name: Test with a browser
+        env:
+          LD_LIBRARY_PATH: /home/runner/botan/lib
+        run: |
+          (cd browser-extension && npm ci && npm run build)
+          xvfb-run -a -s "-screen 0 1280x900x24" dbus-run-session -- sh -c \
+            'openbox & sleep 1; node browser-extension/e2e/run.mjs build google-chrome; result=$?; kill $!; exit $result'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: browser-test
+          path: e2e-*.png
+          if-no-files-found: ignore
       - name: Package
         env:
           LD_LIBRARY_PATH: /home/runner/botan/lib
@@ -185,7 +199,12 @@ jobs:
           path: files
           merge-multiple: true
       - name: Checksums
-        run: cd files && ls -la && sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt
+        run: |
+          cd files
+          rm -f -- *.png # the pictures of the windows on Windows
+          ls -la
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
       # Lets anyone check that these files were built here, from this commit:
       #   gh attestation verify <file> --repo DevGn0m3/KeePassXL
       - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0

@@ -2,6 +2,38 @@
 
 The first section whose title is the version in `utils/xl-version` becomes the text of the release.
 
+## 1.0.0-beta7
+
+Based on KeePassXC 2.8.0. **It is a beta: keep a backup of your database.** This version is about quality.
+
+**New**
+- **Emergency kit**, in Reports → Protection: a page to print and complete by hand, so that you or someone you trust can open the database.
+
+**Fixed**
+- KeePassXL could close by itself when starting with a database open. The mistake comes from KeePassXC.
+- Some texts said KeePassXL where they meant KeePassXC, as in the option to use the official extension, and others weren't translated.
+- Extension 1.3.0: the toolbar and the fields still had KeePassXC's icon, and it announced new versions of KeePassXC and sent people to download them.
+
+- The extension could save a new password with the username of another site, and it never forgot the last login sent in a tab. Both come from KeePassXC-Browser.
+- The browser settings sent people to download the official extension instead of KeePassXL-Browser.
+- On Windows, the Ocean design almost had no spaces between words, and the chosen category of the settings was hard to read.
+
+**Tests**
+- Each release now uses the extension in a real Chrome: it connects, fills in, saves, adds an address to a login and stops when the database is locked.
+- Every week, garbage is given to the code that reads data from outside, looking for crashes.
+- Every window is opened on Windows and Linux.
+
+**Which file**
+- `windows-x64-setup.exe`: installer for Windows 10 and 11
+- `windows-x64-portable.zip`: Windows, without installing
+- `linux-x86_64.AppImage`: Linux with glibc 2.39 or later (Kali, Ubuntu 24.04, Fedora 40)
+- `KeePassXL-Browser`: the extension, for Chromium and for Firefox. Update it together with the app.
+
+**Known limits**
+- The files have no commercial signature, so Windows may show a warning.
+- In Firefox, if there is no `xpi` file here, the extension can only be loaded temporarily.
+- There is no macOS version.
+
 ## 1.0.0-beta6
 
 Based on KeePassXC 2.8.0. **It is a beta: keep a backup of your database.**

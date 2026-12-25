@@ -292,6 +292,10 @@ void Design::applyFont(QFont& font)
     } else {
         // The system's after it, for the letters that it doesn't have
         font.setFamilies(QStringList{family} + system);
+#ifdef Q_OS_WIN
+        // Rounding the letters to whole pixels almost removes the spaces of some typefaces, such as Manrope
+        font.setHintingPreference(QFont::PreferNoHinting);
+#endif
     }
 }
 

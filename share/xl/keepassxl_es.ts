@@ -386,6 +386,89 @@ También se puede hacer después desde los informes.</translation>
     </message>
 </context>
 <context>
+    <name>EmergencyKit</name>
+    <message>
+        <source>Emergency kit</source>
+        <translation>Kit de emergencia</translation>
+    </message>
+    <message>
+        <source>With this page, whoever you trust can open your passwords if you can't. Print it, complete it by hand and keep it in a safe place, as you would with a deed or a passport.</source>
+        <translation>Con esta hoja, alguien de tu confianza puede abrir tus contraseñas si tú no puedes. Imprímela, complétala a mano y guárdala en un lugar seguro, como harías con una escritura o un pasaporte.</translation>
+    </message>
+    <message>
+        <source>1. The database</source>
+        <translation>1. La base de datos</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nombre</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Archivo</translation>
+    </message>
+    <message>
+        <source>Where there are copies (cloud, disk, person)</source>
+        <translation>Dónde hay copias (nube, disco, persona)</translation>
+    </message>
+    <message>
+        <source>2. What opens it</source>
+        <translation>2. Qué la abre</translation>
+    </message>
+    <message>
+        <source>Master password, with capitals, spaces and signs</source>
+        <translation>Contraseña maestra, con mayúsculas, espacios y signos</translation>
+    </message>
+    <message>
+        <source>Name of the key file, and where it is: it can't be opened without it</source>
+        <translation>Nombre del archivo de clave y dónde está: sin él no se puede abrir</translation>
+    </message>
+    <message>
+        <source>Where the hardware key is: it can't be opened without it</source>
+        <translation>Dónde está la llave física: sin ella no se puede abrir</translation>
+    </message>
+    <message>
+        <source>Install KeePassXL from %1. KeePassXC and other programs that open KDBX files also work.</source>
+        <translation>Instala KeePassXL desde %1. También sirven KeePassXC y otros programas que abren archivos KDBX.</translation>
+    </message>
+    <message>
+        <source>Choose "Open database" and find the file, or one of its copies.</source>
+        <translation>Elige «Abrir base de datos» y busca el archivo o una de sus copias.</translation>
+    </message>
+    <message>
+        <source>Write the master password and add what else is listed in part 2.</source>
+        <translation>Escribe la contraseña maestra y agrega lo demás que figura en la parte 2.</translation>
+    </message>
+    <message>
+        <source>Write the master password.</source>
+        <translation>Escribe la contraseña maestra.</translation>
+    </message>
+    <message>
+        <source>If it fails on a phone, use a computer: opening it needs %1 MiB of memory.</source>
+        <translation>Si falla en un teléfono, usa una computadora: para abrirla hacen falta %1 MiB de memoria.</translation>
+    </message>
+    <message>
+        <source>3. How to open it</source>
+        <translation>3. Cómo abrirla</translation>
+    </message>
+    <message>
+        <source>Once completed, whoever has this page and the file can read everything. Don't take a photo of it or scan it. If you change the password or the key file, make a new page and destroy this one.</source>
+        <translation>Una vez completa, quien tenga esta hoja y el archivo puede leer todo. No le saques fotos ni la escanees. Si cambias la contraseña o el archivo de clave, haz una hoja nueva y destruye esta.</translation>
+    </message>
+    <message>
+        <source>Made with KeePassXL on %1</source>
+        <translation>Hecho con KeePassXL el %1</translation>
+    </message>
+    <message>
+        <source>Save the emergency kit</source>
+        <translation>Guardar el kit de emergencia</translation>
+    </message>
+    <message>
+        <source>%1 could not be written.</source>
+        <translation>No se pudo escribir %1.</translation>
+    </message>
+</context>
+<context>
     <name>ImportWordListDialog</name>
     <message>
         <source>Reduce to letters a-z, which any keyboard can type</source>
@@ -510,6 +593,10 @@ También se puede hacer después desde los informes.</translation>
         <translation>Permitir siempre</translation>
     </message>
     <message>
+        <source>KeePassXL needs its extension, KeePassXL-Browser. Download it for Chrome, Edge, Brave, Vivaldi, Chromium or Firefox &lt;a href="%1"&gt;here&lt;/a&gt;. The official KeePassXC-Browser also works, without the post-quantum channel.</source>
+        <translation>KeePassXL necesita su extensión, KeePassXL-Browser. Se descarga para Chrome, Edge, Brave, Vivaldi, Chromium o Firefox &lt;a href="%1"&gt;aquí&lt;/a&gt;. La oficial, KeePassXC-Browser, también funciona, pero sin el canal poscuántico.</translation>
+    </message>
+    <message>
         <source>Connected programs</source>
         <translation>Programas conectados</translation>
     </message>
@@ -583,6 +670,14 @@ También se puede hacer después desde los informes.</translation>
     <message>
         <source>I open it on:</source>
         <translation>La abro en:</translation>
+    </message>
+    <message>
+        <source>If you forget the password or lose the key file, nobody can open the database. The emergency kit is a page to print, complete by hand and keep in a safe place.</source>
+        <translation>Si olvidas la contraseña o pierdes el archivo de clave, nadie puede abrir la base de datos. El kit de emergencia es una hoja para imprimir, completar a mano y guardar en un lugar seguro.</translation>
+    </message>
+    <message>
+        <source>Emergency kit…</source>
+        <translation>Kit de emergencia…</translation>
     </message>
     <message>
         <source>Encryption: %1</source>
@@ -709,10 +804,10 @@ También se puede hacer después desde los informes.</translation>
         <translation>Contraseña maestra: débil</translation>
     </message>
     <message>
-        <source>Each attempt at guessing the password will need up to %1 of memory. The database stays compatible with KeePass, KeePassXC and other programs that open KDBX 4, but the devices where you use it need that much memory.
+        <source>Each attempt at guessing the password will need up to %1 of memory. KeePassXC, KeePass and other programs that open KDBX 4 can use it as well as KeePassXL, but the devices where you open it need that much memory.
 
 The file is saved now, and a copy of the previous one is made first. Try it on your phone before deleting that copy.</source>
-        <translation>Cada intento de adivinar la contraseña necesitará hasta %1 de memoria. La base de datos sigue siendo compatible con KeePass, KeePassXC y otros programas que abren KDBX 4, pero los dispositivos donde la uses necesitan esa memoria.
+        <translation>Cada intento de adivinar la contraseña necesitará hasta %1 de memoria. KeePassXC, KeePass y otros programas que abren KDBX 4 pueden usarla igual que KeePassXL, pero los dispositivos donde la abras necesitan esa memoria.
 
 El archivo se guarda ahora, y antes se hace una copia del anterior. Pruébala en tu teléfono antes de borrar esa copia.</translation>
     </message>
@@ -1150,4 +1245,4 @@ Lo demás es texto fijo; escribe [[ para un [ literal</translation>
         <translation>Nombre no válido.</translation>
     </message>
 </context>
-</TS>
+<context><name>PasswordGeneratorWidget</name><message><source>Template</source><translation>Plantilla</translation></message></context><context><name>DatabaseSettingsDialog</name><message><source>Database Settings: %1</source><translation>Configuración de la base de datos: %1</translation></message></context></TS>

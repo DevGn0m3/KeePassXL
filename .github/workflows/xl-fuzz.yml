@@ -1,0 +1,81 @@
+name: Fuzz
+
+# Gives garbage to KeePassXL's own code that reads data from outside, looking for crashes.
+# What it learns is kept, so each week goes further than the last one.
+on:
+  schedule:
+    - cron: '43 5 * * 3'
+  workflow_dispatch:
+  push:
+    branches: ['xl-ci/fuzz']
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    if: github.repository == 'DevGn0m3/KeePassXL'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      BOTAN: 3.9.0
+      BOTAN_COMMIT: 07e1cfe0a06b224bbb37ad534736924931184246
+      FLAGS: >-
+        -fsanitize=fuzzer-no-link,address,undefined -fno-sanitize=vptr -fno-sanitize-recover=undefined
+        -DKPXL_NO_SCRUBBING_FREE -Wno-error -O1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 libclang-rt-18-dev ninja-build qt6-base-dev qt6-base-private-dev qt6-tools-dev \
+            qt6-tools-dev-tools qt6-l10n-tools qt6-svg-dev libminizip-dev libpcsclite-dev libusb-1.0-0-dev libqrencode-dev \
+            libreadline-dev zlib1g-dev libxi-dev libxtst-dev libxkbcommon-dev libkeyutils-dev libgl-dev
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/botan
+          key: botan-${{ env.BOTAN_COMMIT }}
+      # Ubuntu 24.04 only has Botan 2, without post-quantum cryptography
+      - name: Build Botan
+        run: |
+          [ -d ~/botan/lib ] && exit
+          git clone -q --depth 1 -b "$BOTAN" https://github.com/randombit/botan /tmp/botan
+          cd /tmp/botan
+          [ "$(git rev-parse HEAD)" = "$BOTAN_COMMIT" ]
+          ./configure.py --prefix="$HOME/botan" --without-documentation --build-targets=shared
+          make -j"$(nproc)" && make install
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DWITH_TESTS=ON -DKPXC_FEATURE_DOCS=OFF -DKPXL_FUZZ=ON \
+            -DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18 -DCMAKE_C_FLAGS="$FLAGS" -DCMAKE_CXX_FLAGS="$FLAGS" \
+            -DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined \
+            -DBOTAN_INCLUDE_DIR="$HOME/botan/include/botan-3" -DBOTAN_LIBRARY="$HOME/botan/lib/libbotan-3.so"
+          cmake --build build --target fuzzxl
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: corpus
+          key: fuzz-${{ github.run_id }}
+          restore-keys: fuzz-
+      - name: Run
+        env:
+          LD_LIBRARY_PATH: /home/runner/botan/lib
+          QT_QPA_PLATFORM: offscreen
+          ASAN_OPTIONS: detect_leaks=0:allocator_may_return_null=1
+          UBSAN_OPTIONS: print_stacktrace=1
+        run: |
+          mkdir -p crashes
+          for target in c b t d s l m; do
+            echo "::group::$target"
+            mkdir -p "corpus/$target"
+            KPXL_FUZZ_ONLY=$target build/tests/fuzzxl -max_total_time=300 -timeout=20 -rss_limit_mb=2500 -max_len=4096 \
+              -print_final_stats=1 -artifact_prefix="crashes/$target-" "corpus/$target" tests/xl/fuzz/seeds || failed=1
+            echo "::endgroup::"
+          done
+          [ -z "$failed" ]
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: crashes
+          path: crashes/*

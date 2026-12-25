@@ -65,6 +65,7 @@ public:
     static void forgetAllowedPeers();
 
     // Adds the settings to the Advanced tab of the browser settings page
+    static void describeExtension(class QLabel* label);
     static void addSettings(QWidget* page);
 
 private:

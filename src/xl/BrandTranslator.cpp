@@ -33,6 +33,9 @@ QString BrandTranslator::rebrand(QString text)
 QString BrandTranslator::translate(const char* context, const char* source, const char* disambiguation, int n) const
 {
     const auto text = QTranslator::translate(context, source, disambiguation, n);
+    if (source && strstr(source, "KeePassXL")) {
+        return text; // it is KeePassXL's own, so if it names KeePassXC it means KeePassXC
+    }
     if (!text.isNull()) {
         return text.contains(QLatin1String("KeePassXC")) ? rebrand(text) : text;
     }

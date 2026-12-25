@@ -32,6 +32,8 @@
 #include "keeshare/KeeShare.h"
 #include "keys/CompositeKey.h"
 #include "keys/PasswordKey.h"
+#include "core/Metadata.h"
+#include "xl/EmergencyKit.h"
 #include "xl/MasterPassword.h"
 #include "xl/ProtectionPage.h"
 #include "xl/TemplateGenerator.h"
@@ -181,6 +183,31 @@ private slots:
         QCOMPARE(edit->text(), repeat->text());
         // The new one is accepted without asking anything
         QVERIFY(ProtectionWidget::acceptMasterPassword(&widget));
+    }
+
+    // Everything to open it, and no secret
+    void testEmergencyKit()
+    {
+        QTemporaryDir dir;
+        Database db;
+        db.metadata()->setName("Family & <friends>");
+        auto key = QSharedPointer<CompositeKey>::create();
+        key->addKey(QSharedPointer<PasswordKey>::create("very secret"));
+        QVERIFY(db.setKey(key));
+        db.setKdf(StrongKdf::create());
+        QVERIFY(db.saveAs(dir.filePath("kit.kdbx")));
+        const auto html = EmergencyKit::html(db);
+        QVERIFY(html.contains("Family &amp; &lt;friends&gt;"));
+        QVERIFY(html.contains("kit.kdbx"));
+        QVERIFY(!html.contains("very secret"));
+        QVERIFY(!html.contains("Key file", Qt::CaseInsensitive) || html.contains("or the key file"));
+
+        const auto path = qEnvironmentVariable("KIT", dir.filePath("kit.pdf"));
+        QVERIFY(EmergencyKit::savePdf(db, path));
+        QFile pdf(path);
+        QVERIFY(pdf.open(QIODevice::ReadOnly));
+        QVERIFY(pdf.read(5) == "%PDF-");
+        QVERIFY(!EmergencyKit::savePdf(db, dir.filePath("missing/kit.pdf")));
     }
 
     void testStrengthen()

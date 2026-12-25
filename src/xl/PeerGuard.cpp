@@ -25,6 +25,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QGroupBox>
+#include <QLabel>
 #include <QLocalSocket>
 #include <QMessageBox>
 #include <QPushButton>
@@ -218,6 +219,16 @@ void PeerGuard::forgetAllowedPeers()
 {
     settings().remove(AllowedKey);
     ++s_forgotten;
+}
+
+// Which extension to use, and where to get it
+void PeerGuard::describeExtension(QLabel* label)
+{
+    label->setWordWrap(true);
+    label->setText(tr("KeePassXL needs its extension, KeePassXL-Browser. Download it for Chrome, Edge, Brave, Vivaldi, "
+                      "Chromium or Firefox <a href=\"%1\">here</a>. The official KeePassXC-Browser also works, without "
+                      "the post-quantum channel.")
+                       .arg("https://github.com/DevGn0m3/KeePassXL/releases"));
 }
 
 void PeerGuard::addSettings(QWidget* page)

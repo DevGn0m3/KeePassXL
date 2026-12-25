@@ -73,6 +73,7 @@ AI doesn't break encryption, but it is good at guessing passwords, because it le
 * **Master password:** write it, and KeePassXL looks for names, dates, words of any of its lists, changed letters ("C0ntr4s3ña") and keyboard rows. It isn't kept, and it doesn't leave your computer.
 * **Second factor:** whether there is a key file or a hardware key.
 * When you choose a master password that looks invented, it offers a random passphrase instead.
+* **Emergency kit:** a page to print with the steps to open the database, for someone you trust or for yourself. The password isn't in the file: there are lines to write it by hand.
 * **Limits:** a sentence of common words that you made up gets more bits than it deserves. The copies made before strengthening keep the previous protection, so delete them when everything works.
 
 ### Keys in memory

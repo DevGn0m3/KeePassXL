@@ -18,6 +18,7 @@ list(APPEND gui_SOURCES
         xl/IconPack.cpp
         xl/DuplicateFinder.cpp
         xl/DuplicatesPage.cpp
+        xl/EmergencyKit.cpp
         xl/ImportWordListDialog.cpp
         xl/ModernStyle.cpp
         xl/ProtectionPage.cpp

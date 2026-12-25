@@ -211,6 +211,13 @@ void CategoryListWidgetDelegate::paint(QPainter* painter,
     QStyleOptionViewItem opt = option;
     initStyleOption(&opt, index);
 
+    // KPXL-HOOK: Windows' style uses this one for the selected text too, unless it has the focus
+    if (opt.state & QStyle::State_Selected) {
+        for (auto group : {QPalette::Active, QPalette::Inactive}) {
+            opt.palette.setColor(group, QPalette::Text, opt.palette.color(group, QPalette::HighlightedText));
+        }
+    }
+
     painter->save();
 
     QIcon icon = opt.icon;

@@ -42,7 +42,7 @@ HOOKS=(
     src/browser/BrowserHost.cpp:5
     src/browser/BrowserHost.h:3
     src/browser/BrowserMessageBuilder.cpp:3
-    src/browser/BrowserSettingsWidget.cpp:2
+    src/browser/BrowserSettingsWidget.cpp:3
     src/browser/BrowserShared.cpp:2
     src/browser/CMakeLists.txt:1
     src/browser/NativeMessageInstaller.cpp:4
@@ -66,7 +66,7 @@ HOOKS=(
     src/format/Kdbx4Writer.cpp:3
     src/gui/AboutDialog.cpp:6
     src/gui/Application.cpp:6
-    src/gui/CategoryListWidget.cpp:1
+    src/gui/CategoryListWidget.cpp:2
     src/gui/DatabaseTabWidget.cpp:3
     src/gui/Font.cpp:2
     src/gui/Icons.cpp:2
@@ -79,6 +79,7 @@ HOOKS=(
     src/gui/dbsettings/DatabaseSettingsWidgetDatabaseKey.cpp:3
     src/gui/dbsettings/DatabaseSettingsWidgetEncryption.cpp:3
     src/gui/entry/EntryAttachmentsModel.cpp:1
+    src/gui/entry/EntryView.cpp:3
     src/gui/osutils/nixutils/NixUtils.cpp:1
     src/gui/reports/ReportsDialog.cpp:6
     src/gui/styles/base/BaseStyle.cpp:14

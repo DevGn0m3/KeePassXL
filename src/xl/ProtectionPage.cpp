@@ -17,6 +17,7 @@
 
 #include "ProtectionPage.h"
 
+#include "EmergencyKit.h"
 #include "MasterPassword.h"
 #include "SecretBytes.h"
 #include "TemplateGenerator.h"
@@ -159,6 +160,15 @@ ProtectionWidget::ProtectionWidget(QWidget* parent)
     layout->addSpacing(6);
     layout->addLayout(buttons);
     layout->addWidget(m_result);
+
+    auto* kit = new QLabel(tr("If you forget the password or lose the key file, nobody can open the database. The "
+                              "emergency kit is a page to print, complete by hand and keep in a safe place."));
+    kit->setWordWrap(true);
+    m_kit = new QPushButton(tr("Emergency kit…"));
+    m_kit->setObjectName("kitButton");
+    layout->addSpacing(12);
+    layout->addWidget(kit);
+    layout->addWidget(m_kit, 0, Qt::AlignLeft);
     layout->addStretch();
 
     auto* scroll = new QScrollArea();
@@ -174,6 +184,11 @@ ProtectionWidget::ProtectionWidget(QWidget* parent)
     connect(m_change, &QPushButton::clicked, this, [this] {
         if (auto* widget = databaseWidgetOf(this)) {
             widget->switchToDatabaseSecurity();
+        }
+    });
+    connect(m_kit, &QPushButton::clicked, this, [this] {
+        if (const auto db = m_db.toStrongRef()) {
+            EmergencyKit::offer(*db, this);
         }
     });
     connect(&m_measurement, &QFutureWatcher<qint64>::finished, this, [this] {
@@ -402,8 +417,8 @@ void ProtectionWidget::strengthen()
         return;
     }
     const auto level = static_cast<StrongKdf::Level>(m_level->currentData().toInt());
-    auto text = tr("Each attempt at guessing the password will need up to %1 of memory. The database stays compatible "
-                   "with KeePass, KeePassXC and other programs that open KDBX 4, but the devices where you use it need "
+    auto text = tr("Each attempt at guessing the password will need up to %1 of memory. KeePassXC, KeePass and other "
+                   "programs that open KDBX 4 can use it as well as KeePassXL, but the devices where you open it need "
                    "that much memory.\n\n"
                    "The file is saved now, and a copy of the previous one is made first. Try it on your phone before "
                    "deleting that copy.")

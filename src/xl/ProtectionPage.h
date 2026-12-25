@@ -94,6 +94,7 @@ private:
     QComboBox* m_level = nullptr;
     QPushButton* m_strengthen = nullptr;
     QPushButton* m_change = nullptr;
+    QPushButton* m_kit = nullptr;
     QLabel* m_result = nullptr;
 };
 

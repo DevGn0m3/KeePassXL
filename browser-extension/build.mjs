@@ -10,6 +10,7 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync,
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { iconSet } from './icons.mjs';
 
 const UPSTREAM = 'https://github.com/keepassxreboot/keepassxc-browser';
 const COMMIT = '5edba08b02333664b4282f2230d01b7a5316f23b'; // 1.10.5.1
@@ -19,7 +20,7 @@ const CHROMIUM_KEY = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvWqumKNdnO/Ba7
 const FIREFOX_ID = 'keepassxl-browser@keepassxl';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const icon = resolve(here, '../share/icons/application/scalable/apps/keepassxc.svg');
+const iconFolder = resolve(here, '../share/icons/application/scalable/apps');
 const work = join(here, 'build');
 const source = join(work, 'upstream');
 const version = JSON.parse(readFileSync(join(here, 'package.json'))).version;
@@ -29,7 +30,8 @@ const run = (command, args, cwd = here) => execFileSync(command, args, { cwd, st
 function replace(file, changes) {
     let text = readFileSync(file, 'utf8');
     for (const [from, to] of changes) {
-        if (text.split(from).length !== 2) {
+        const found = from instanceof RegExp ? text.match(new RegExp(from, 'g'))?.length : text.split(from).length - 1;
+        if (found !== 1) {
             throw new Error(`Expected exactly once in ${file}:\n${from}`);
         }
         text = text.replace(from, () => to);
@@ -156,6 +158,16 @@ replace(join(target, 'background/event.js'), [
     ["    'add_credentials': ", "    'kpxl_check_login': keepass.checkLogin,\n    'kpxl_add_site': keepass.addSite,\n    'add_credentials': "],
 ]);
 
+// What was sent in a form was never forgotten, because this got the tab instead of its id. And then
+// it replaced the username of the next form, even in another site: that saved the wrong one.
+replace(join(target, 'background/credentials.js'), [
+    ['credentials.clearSubmittedCredentials = async function(tabId) {\n    await browser.storage.session.remove(String(tabId));',
+        'credentials.clearSubmittedCredentials = async function(tab) {\n    await browser.storage.session.remove(String(tab?.id ?? tab));'],
+]);
+replace(join(target, 'content/form.js'), [
+    ['if (creds?.username && creds.username !== usernameValue) {', 'if (creds?.username && !usernameValue) {'],
+]);
+
 // Only offers to save what isn't stored yet
 replace(join(target, 'content/keepassxc-browser.js'), [
     [
@@ -230,19 +242,57 @@ for (const [locale, [savedElsewhere, addSite]] of Object.entries(texts)) {
     writeFileSync(file, JSON.stringify(messages, null, 4));
 }
 
+// It looked for new versions of KeePassXC, and sent people to its site to download them.
+// KeePassXL already looks for its own.
+const REPOSITORY = 'https://github.com/DevGn0m3/KeePassXL';
+replace(join(target, 'background/keepass.js'), [
+    ['keepass.keePassXCUpdateAvailable = async function() {\n', 'keepass.keePassXCUpdateAvailable = async function() {\n    return false;\n'],
+    ["'https://api.github.com/repos/keepassxreboot/keepassxc/releases/latest'", "''"],
+]);
+replace(join(target, 'options/options.html'), [
+    ['<!-- Updates -->\n              <div class="card my-4 shadow">', '<!-- Updates -->\n              <div class="card my-4 shadow" hidden>'],
+    // The stores only have the official extension
+    [/<a target="_blank" href="https:\/\/chromewebstore[^]*?(?=<a target="_blank" href="https:\/\/github\.com\/keepassxreboot\/keepassxc-browser" )/, ''],
+    ['href="https://github.com/keepassxreboot/keepassxc-browser" ', `href="${REPOSITORY}/tree/master/browser-extension" `],
+    ['https://github.com/keepassxreboot/keepassxc-browser/issues/new', `${REPOSITORY}/issues/new`],
+    ['">KeePassXC - <span class="kpxcVersion">', '">KeePassXL, based on KeePassXC <span class="kpxcVersion">'],
+    ['<br>KeePassXC-Browser - <span', '<br>KeePassXL-Browser - <span'],
+]);
+for (const popup of ['popup', 'popup_login', 'popup_httpauth']) {
+    replace(join(target, 'popups', `${popup}.html`), [['https://keepassxc.org/download', `${REPOSITORY}/releases`]]);
+}
+
 // Name and icons
 replace(join(target, 'common/global.js'), [["const EXTENSION_NAME = 'KeePassXC-Browser'", "const EXTENSION_NAME = 'KeePassXL-Browser'"]]);
 for (const locale of readdirSync(join(target, '_locales'))) {
     const file = join(target, '_locales', locale, 'messages.json');
     writeFileSync(file, readFileSync(file, 'utf8').replaceAll('KeePassXC', 'KeePassXL'));
 }
+const drawIcons = (folder, name, svg, sizes = {}) => {
+    const file = join(target, folder, `${name}.svg`);
+    writeFileSync(file, svg);
+    for (const [png, size] of Object.entries(sizes)) {
+        run('rsvg-convert', ['-w', size, '-h', size, file, '-o', join(target, folder, png)]);
+    }
+};
+const icons = iconSet(iconFolder);
+const sizes = {};
 for (const file of readdirSync(join(target, 'icons'))) {
-    const size = file.match(/^keepassxc_(\d+)x\1\.png$/)?.[1];
+    const size = file.match(/^keepassxc(?:-dark)?_(\d+)x\1\.png$/)?.[1];
     if (size) {
-        run('rsvg-convert', ['-w', size, '-h', size, icon, '-o', join(target, 'icons', file)]);
+        sizes[file] = size;
     }
 }
-copyFileSync(icon, join(target, 'icons/keepassxc.svg')); // Firefox, and the banner in both
+drawIcons('icons', 'keepassxc', icons.colored.normal, sizes); // the svg is for Firefox, and the banner in both
+drawIcons('icons', 'locked', icons.colored.locked);
+drawIcons('icons', 'disconnected', icons.colored.cross);
+for (const style of ['colored', 'dark', 'light']) {
+    for (const file of readdirSync(join(target, 'icons/toolbar', style)).filter((name) => name.endsWith('.svg'))) {
+        const name = file.slice(0, -4);
+        const state = name.replace(/^icon_(new_)?/, '');
+        drawIcons(`icons/toolbar/${style}`, name, icons[style][state === 'dark' ? 'normal' : state], { [`${name}.png`]: 64 });
+    }
+}
 copyFileSync(join(source, 'LICENSE'), join(target, 'LICENSE'));
 writeFileSync(join(target, 'SOURCE.txt'), `KeePassXL-Browser ${version}
 Based on KeePassXC-Browser by the KeePassXC Team, GPL-3.0
